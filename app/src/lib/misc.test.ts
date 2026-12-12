@@ -69,6 +69,19 @@ describe('weight trend and adaptive TDEE', () => {
     expect(est.tdee).toBeLessThan(2650)
   })
 
+  it('counts fasting days (0 kcal) as logged', () => {
+    const intake = new Map<string, number>()
+    const weights = []
+    for (let i = 0; i < 28; i++) {
+      const d = addDays('2026-01-01', i)
+      intake.set(d, i % 7 === 0 ? 0 : 2333) // one fasting day a week: average 2000
+      weights.push({ date: d, kg: 80 })
+    }
+    const est = adaptiveTdee(intake, weights, addDays('2026-01-01', 27))!
+    expect(est.loggedDays).toBe(28)
+    expect(est.avgIntake).toBeCloseTo(2000, -1)
+  })
+
   it('waits for enough data', () => {
     const intake = new Map([['2026-01-01', 2000]])
     expect(adaptiveTdee(intake, [{ date: '2026-01-01', kg: 80 }], '2026-01-10')).toBeNull()

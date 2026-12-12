@@ -8,7 +8,7 @@
     shortDay, today, weekStart, yearEnd, yearStart,
   } from '../lib/date'
   import { GROUP_LABELS, NUTRIENTS, fmt, type Group, type Values } from '../lib/nutrients'
-  import { data, settings } from '../lib/store.svelte'
+  import { FAST_ID, data, settings } from '../lib/store.svelte'
 
   let period = $state<'week' | 'month' | 'year'>('week')
   let anchor = $state(today())
@@ -62,6 +62,7 @@
     return out
   })
   const t = $derived(settings.targets)
+  const fastDays = $derived(new Set(entries.filter((e) => e.foodId === FAST_ID).map((e) => e.date)).size)
 
   // One bar per day; in the year view one bar per month, holding the average of its logged days.
   const buckets = $derived(
@@ -124,7 +125,7 @@
   <div class="tiles">
     <div class="card tile"><div class="small muted">Günlük ortalama</div><div class="v num">{fmt(avg.energy)}</div><div class="small muted">kcal</div></div>
     <div class="card tile"><div class="small muted">{period === 'week' ? 'Haftalık' : period === 'month' ? 'Aylık' : 'Yıllık'} toplam</div><div class="v num">{fmt(total.v.energy)}</div><div class="small muted">kcal</div></div>
-    <div class="card tile"><div class="small muted">Kayıtlı gün</div><div class="v num">{logged.length}</div><div class="small muted">/ {days.length}</div></div>
+    <div class="card tile"><div class="small muted">Kayıtlı gün</div><div class="v num">{logged.length}</div><div class="small muted">/ {days.length}{fastDays ? ` · ${fastDays} oruç` : ''}</div></div>
   </div>
 
   {#if yearly && (logged.length || weightChange)}

@@ -80,6 +80,11 @@ export const NUTRIENTS: NutrientDef[] = [
 
 export const NUTRIENT_BY_KEY = Object.fromEntries(NUTRIENTS.map((n) => [n.key, n])) as Record<NutrientKey, NutrientDef>
 
+/** Every nutrient at zero: what a fasting day adds. */
+export function zeroValues(): Values {
+  return Object.fromEntries(NUTRIENT_KEYS.map((k) => [k, 0])) as Values
+}
+
 /** Salt on Turkish labels ("Tuz") is sodium × 2.5. */
 export const saltToSodiumMg = (saltG: number) => (saltG / 2.5) * 1000
 export const sodiumMgToSalt = (sodiumMg: number) => (sodiumMg * 2.5) / 1000

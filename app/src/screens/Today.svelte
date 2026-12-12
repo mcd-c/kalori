@@ -9,7 +9,7 @@
   import { db, type Entry } from '../lib/db'
   import { addDays, dayLabel, today } from '../lib/date'
   import { fmt } from '../lib/nutrients'
-  import { addWater, data, foods, openSheet, settings } from '../lib/store.svelte'
+  import { FAST_ID, addFastDay, addWater, data, deleteEntry, foods, openSheet, settings } from '../lib/store.svelte'
 
   let { ongoto }: { ongoto: (tab: 'settings') => void } = $props()
 
@@ -99,15 +99,26 @@
   <h2>Yediklerim</h2>
   <div class="list">
     {#each entries as e (e.id)}
-      <button class="row" onclick={() => edit(e)}>
-        <div class="grow">
-          <div class="ellipsis">{e.name}</div>
-          <div class="sub ellipsis">{e.detail ?? `${fmt(e.amount)} ${e.unit}`}</div>
+      {#if e.foodId === FAST_ID}
+        <div class="row fast">
+          <div class="grow">
+            <div>Oruç günü</div>
+            <div class="sub">Hiçbir şey yenmedi · istatistiklerde 0 kcal'lik gün sayılır</div>
+          </div>
+          <button class="link" onclick={() => deleteEntry(e.id!)}>Kaldır</button>
         </div>
-        <span class="num">{fmt(e.v.energy)} kcal</span>
-      </button>
+      {:else}
+        <button class="row" onclick={() => edit(e)}>
+          <div class="grow">
+            <div class="ellipsis">{e.name}</div>
+            <div class="sub ellipsis">{e.detail ?? `${fmt(e.amount)} ${e.unit}`}</div>
+          </div>
+          <span class="num">{fmt(e.v.energy)} kcal</span>
+        </button>
+      {/if}
     {:else}
       <div class="row muted small">Bu güne henüz bir şey eklemedin.</div>
+      <button class="row link" onclick={() => addFastDay(date)}>Oruç günü olarak işaretle (0 kcal)</button>
     {/each}
   </div>
 

@@ -49,6 +49,7 @@ export interface AdaptiveEstimate {
 /**
  * Real daily energy expenditure from what was eaten and how the weight trend moved:
  * TDEE = average intake − (trend change × 7700 kcal/kg) / days.
+ * A day counts as logged when it has any entry, fasting days (0 kcal) included.
  * Needs at least `minDays` logged days and weigh-ins near both ends of the window.
  */
 export function adaptiveTdee(
@@ -65,7 +66,7 @@ export function adaptiveTdee(
   const first = inWindow[0].date
   const lastW = inWindow[inWindow.length - 1].date
   if (daysBetween(first, lastW) < minDays) return null
-  const days = range(first, lastW).filter((d) => (intake.get(d) ?? 0) > 0)
+  const days = range(first, lastW).filter((d) => intake.has(d))
   if (days.length < minDays) return null
   const avgIntake = days.reduce((s, d) => s + intake.get(d)!, 0) / days.length
   const t0 = trendOn(trend, first)!

@@ -2,6 +2,7 @@ import type { Component } from 'svelte'
 import type { Food } from './calc'
 import { db, getKV, setKV, type Entry } from './db'
 import { addDays, today } from './date'
+import { zeroValues } from './nutrients'
 import { buildIndex, type IndexedFood } from './search'
 import { applyOverrides, computeTargets, type Profile, type TargetOverrides } from './targets'
 
@@ -131,10 +132,22 @@ class Recents {
 
 export const recents = new Recents()
 
+/** Food id of the marker entry that records a fasting day: a logged day with nothing eaten. */
+export const FAST_ID = 'fast'
+
 export async function addEntry(e: Omit<Entry, 'id' | 'ts'>) {
+  // Eating something ends the fast: drop that day's fasting marker.
+  if (e.foodId !== FAST_ID) await db.entries.where('date').equals(e.date).filter((x) => x.foodId === FAST_ID).delete()
   await db.entries.add({ ...e, ts: Date.now() })
   changed()
   void recents.refresh()
+}
+
+export async function addFastDay(date: string) {
+  await addEntry({
+    date, foodId: FAST_ID, eatenAsId: FAST_ID, name: 'Oruç günü', amount: 0, unit: 'g',
+    weightState: 'as', detail: 'Hiçbir şey yenmedi · 0 kcal', v: zeroValues(),
+  })
 }
 
 export async function updateEntry(id: number, e: Partial<Entry>) {
