@@ -1,0 +1,712 @@
+# USDA SR Legacy'den seçilmiş besinler, Türkçe adlarıyla.
+# Sütunlar: fdc_id | ad | durum (raw=çiğ, cooked=pişmiş, ready=hazır/olduğu gibi) | eşleşme anahtarı | arama eş anlamlıları (virgülle) | verim | not
+# not "z": ABD ürünü zenginleştirilmiş undan yapılır; demir, B1, B2, B3 ve folat Türkiye'deki karşılığından yüksektir.
+# Aynı eşleşme anahtarını taşıyan raw ve cooked kayıtlar çiğ/pişmiş çiftidir; verim (pişmiş ağırlık / çiğ ağırlık)
+# build_food_db.py tarafından yağsız kuru madde oranından hesaplanır. "verim" sütunu yalnızca pişmiş karşılığı
+# olmayan çiğ kayıtlar için elle verilir (haşlama/pişirme sonrası yaklaşık ağırlık oranı).
+# Türkiye'de un, pirinç ve makarna zenginleştirilmediği için mümkün olan yerlerde "unenriched" kayıtlar seçildi.
+fdc_id|name|state|pair|aliases|yield|note
+# --- Süt ve süt ürünleri ---
+172217|Süt, tam yağlı (%3,25)|ready||süt,inek sütü|
+172205|Süt, az yağlı (%2)|ready||süt,yarım yağlı süt|
+173441|Süt, az yağlı (%1)|ready||süt,yarım yağlı süt,light süt|
+173432|Süt, yağsız|ready||süt,light süt|
+171278|Keçi sütü|ready||süt|
+170882|Koyun sütü|ready||süt|
+173454|Süt tozu, tam yağlı|ready|||
+170877|Süt tozu, yağsız|ready|||
+170879|Kakaolu süt, tam yağlı|ready||çikolatalı süt|
+171275|Şekerli yoğunlaştırılmış süt|ready||kondens süt|
+171282|Peynir altı suyu|ready||whey|
+171284|Yoğurt, tam yağlı|ready||yoğurt|
+170886|Yoğurt, az yağlı|ready||yoğurt,light yoğurt|
+170887|Yoğurt, yağsız|ready||yoğurt|
+171304|Süzme yoğurt, tam yağlı|ready||yoğurt,yunan yoğurdu,greek yoğurt|
+170903|Süzme yoğurt, az yağlı|ready||yoğurt,yunan yoğurdu,greek yoğurt|
+170894|Süzme yoğurt, yağsız|ready||yoğurt,yunan yoğurdu,greek yoğurt|
+173420|Feta peyniri|ready||beyaz peynir,peynir|
+170845|Mozzarella peyniri|ready||peynir|
+171244|Mozzarella, düşük nemli, yarım yağlı|ready||pizza peyniri,peynir|
+170848|Parmesan peyniri|ready||peynir|
+171247|Parmesan, rendelenmiş|ready||peynir|
+173414|Cheddar peyniri|ready||çedar,peynir|
+170850|Provolone peyniri|ready||peynir|
+171241|Gouda peyniri|ready||peynir|
+173419|Edam peyniri|ready||peynir|
+171251|Emmental (İsviçre) peyniri|ready||peynir|
+171242|Gruyère peyniri|ready||peynir|
+172177|Brie peyniri|ready||peynir|
+172178|Camembert peyniri|ready||peynir|
+172175|Küflü (mavi) peynir|ready||rokfor,peynir|
+173418|Krem peynir|ready||labne,peynir|
+172179|Cottage peyniri, tam yağlı|ready||peynir|
+173417|Cottage peyniri, az yağlı (%1)|ready||peynir|
+170851|Ricotta peyniri, tam yağlı|ready||lor,peynir|
+171248|Ricotta peyniri, yarım yağlı|ready||lor,peynir|
+173435|Keçi peyniri, yumuşak|ready||peynir|
+173433|Keçi peyniri, yarı sert|ready||peynir|
+172197|Keçi peyniri, sert|ready||peynir|
+170859|Krema, yüksek yağlı|ready||sıvı krema,krema|
+170858|Krema, çırpma|ready||krema|
+171257|Ekşi krema|ready||krema|
+170860|Krem şanti, sprey|ready||krema|
+173430|Tereyağı, tuzsuz|ready||tereyağ|
+173410|Tereyağı, tuzlu|ready||tereyağ|
+171314|Sade yağ (ghee)|ready||sadeyağ,ghee|
+167575|Dondurma, vanilyalı|ready||dondurma|
+168809|Dondurma, çikolatalı|ready||dondurma|
+168810|Dondurma, çilekli|ready||dondurma|
+173177|Whey protein tozu (izolat)|ready||protein tozu|
+173180|Protein tozu (whey bazlı)|ready||protein tozu|
+# --- Yumurta ---
+171287|Yumurta, çiğ|raw|yumurta|yumurta|
+173424|Yumurta, haşlanmış|cooked|yumurta|haşlanmış yumurta,katı yumurta|
+173423|Yumurta, sahanda (yağda)|cooked|yumurta|sahanda yumurta|
+172187|Yumurta, çırpılmış (tavada)|cooked|yumurta|scrambled|
+172185|Omlet|cooked|yumurta|yumurta|
+172186|Yumurta, poşe|cooked|yumurta|yumurta|
+172183|Yumurta beyazı, çiğ|raw||yumurta akı|
+172184|Yumurta sarısı, çiğ|raw|||
+# --- Baharat, ot, çeşni ---
+170931|Karabiber|ready||biber|
+170932|Acı kırmızı toz biber (cayenne)|ready||pul biber,kırmızı biber|
+171329|Tatlı toz biber (paprika)|ready||kırmızı biber|
+170923|Kimyon|ready|||
+171320|Tarçın|ready|||
+171321|Karanfil|ready|||
+170926|Zencefil, toz|ready|||
+170938|Kekik, kuru|ready|||
+171328|Mercanköşk / oregano, kuru|ready||kekik|
+171317|Fesleğen, kuru|ready|||
+172239|Nane, kuru|ready|||
+171322|Dereotu, kuru|ready|||
+170930|Maydanoz, kuru|ready|||
+171333|Biberiye, kuru|ready|||
+170935|Adaçayı, kuru|ready|||
+170917|Defne yaprağı|ready|||
+171323|Rezene tohumu|ready|||
+171316|Anason|ready|||
+170934|Safran|ready|||
+172231|Zerdeçal|ready|||
+171326|Muskat|ready|||
+170919|Kakule|ready|||
+171315|Yenibahar|ready|||
+170922|Kişniş tohumu|ready|||
+171330|Haşhaş tohumu|ready|||
+170929|Hardal tohumu, toz|ready|||
+170924|Köri|ready|||
+171325|Sarımsak tozu|ready|||
+171327|Soğan tozu|ready|||
+173468|Tuz|ready||sofra tuzu|
+172234|Hardal (hazır)|ready|||
+172237|Sirke, beyaz|ready|||
+173469|Elma sirkesi|ready||sirke|
+172240|Üzüm sirkesi (kırmızı)|ready||sirke|
+172241|Balzamik sirke|ready||sirke|
+172238|Kapari|ready|||
+173471|Vanilya özütü|ready||vanilya|
+172232|Fesleğen, taze|ready|||
+172233|Dereotu, taze|ready|||
+173475|Nane, taze|ready|||
+173470|Kekik, taze|ready|||
+173473|Biberiye, taze|ready|||
+175040|Karbonat|ready||kabartma|
+172804|Kabartma tozu|ready|||
+175043|Kuru maya|ready||maya|
+175042|Yaş maya|ready||maya|
+174277|Soya sosu|ready|||
+168556|Ketçap|ready|||
+171009|Mayonez|ready|||
+171417|Salata sosu, sirke ve yağ (ev yapımı)|ready||salata sosu|
+# --- Yağlar ---
+171413|Zeytinyağı|ready||yağ|
+171025|Ayçiçek yağı|ready||yağ|
+171029|Mısırözü yağı|ready||yağ|
+172336|Kanola yağı|ready||yağ|
+171411|Soya yağı|ready||yağ|
+171410|Yer fıstığı yağı|ready||yağ|
+171412|Hindistan cevizi yağı|ready||yağ|
+171016|Susam yağı|ready||yağ|
+171015|Palm yağı|ready||yağ|
+171028|Üzüm çekirdeği yağı|ready||yağ|
+171030|Ceviz yağı|ready||yağ|
+171031|Badem yağı|ready||yağ|
+171427|Fındık yağı|ready||yağ|
+173573|Avokado yağı|ready||yağ|
+167702|Keten tohumu yağı|ready||yağ|
+173587|Margarin, kalıp (%80 yağ)|ready||margarin|
+171431|Margarin, kase (%67-70 yağ)|ready||margarin|
+171400|İç yağı (sığır)|ready||yağ|
+# --- Kuruyemiş ve tohumlar ---
+170567|Badem, çiğ|raw||badem|
+170158|Badem, kavrulmuş, tuzsuz|ready||badem|
+168596|Badem, kavrulmuş, tuzlu|ready||badem|
+170581|Fındık, çiğ|raw||fındık|
+170583|Fındık, kavrulmuş|ready||fındık|
+170187|Ceviz içi|raw||ceviz|
+170184|Antep fıstığı, çiğ|raw||fıstık,antep fıstığı|
+170185|Antep fıstığı, kavrulmuş, tuzsuz|ready||fıstık,antep fıstığı|
+169426|Antep fıstığı, kavrulmuş, tuzlu|ready||fıstık,antep fıstığı|
+170162|Kaju, çiğ|raw||kaju|
+170571|Kaju, kavrulmuş, tuzsuz|ready||kaju|
+169421|Kaju, kavrulmuş, tuzlu|ready||kaju|
+170178|Makadamya, çiğ|raw|||
+170182|Pekan cevizi|raw||ceviz|
+170591|Çam fıstığı|raw||dolmalık fıstık|
+170569|Brezilya cevizi|raw||ceviz|
+170575|Kestane, çiğ (soyulmuş)|raw|kestane|kestane|
+170190|Kestane, közde/fırında|cooked|kestane|kestane kebap|
+170168|Kestane, haşlanmış|cooked|kestane|kestane|
+170169|Hindistan cevizi, taze|raw|||
+170170|Hindistan cevizi, rendelenmiş (kuru)|ready||hindistan cevizi|
+170173|Hindistan cevizi sütü (konserve)|ready|||
+170174|Hindistan cevizi suyu|ready|||
+170562|Ay çekirdeği içi, çiğ|raw||çekirdek,ayçekirdeği|
+170563|Ay çekirdeği içi, kavrulmuş, tuzsuz|ready||çekirdek,ayçekirdeği|
+169418|Ay çekirdeği içi, kavrulmuş, tuzlu|ready||çekirdek,ayçekirdeği|
+170556|Kabak çekirdeği içi, çiğ|raw||çekirdek|
+170557|Kabak çekirdeği içi, kavrulmuş, tuzsuz|ready||çekirdek|
+170188|Kabak çekirdeği (kabuklu), kavrulmuş, tuzsuz|ready||çekirdek|
+168601|Kabak çekirdeği (kabuklu), kavrulmuş, tuzlu|ready||çekirdek|
+170150|Susam|raw|||
+170151|Susam, kavrulmuş|ready|||
+170189|Tahin|ready|||
+170554|Chia tohumu|raw|||
+169414|Keten tohumu|raw|||
+170148|Kenevir tohumu (soyulmuş)|raw|||
+170160|Badem ezmesi|ready||badem|
+172430|Yer fıstığı, çiğ|raw||fıstık|
+173806|Yer fıstığı, kavrulmuş, tuzsuz|ready||fıstık|
+174262|Yer fıstığı, kavrulmuş, tuzlu|ready||fıstık|
+175258|Yer fıstığı, yağda kavrulmuş|ready||fıstık|
+174266|Fıstık ezmesi, tuzlu|ready|||
+172470|Fıstık ezmesi, tuzsuz|ready|||
+# --- Tahıllar, un, makarna ---
+169756|Pirinç, uzun taneli, çiğ|raw|pirinc_uzun|pirinç|
+169757|Pirinç, uzun taneli, haşlanmış|cooked|pirinc_uzun|pirinç,pilav (yağsız)|
+169760|Pirinç, orta taneli, çiğ|raw|pirinc_orta|pirinç,osmancık,baldo|
+168930|Pirinç, orta taneli, haşlanmış|cooked|pirinc_orta|pirinç,pilav (yağsız)|
+168931|Pirinç, kısa taneli, çiğ|raw|pirinc_kisa|pirinç|
+168932|Pirinç, kısa taneli, haşlanmış|cooked|pirinc_kisa|pirinç|
+169758|Pirinç, parboiled, çiğ|raw|pirinc_parboiled|pirinç|
+169759|Pirinç, parboiled, haşlanmış|cooked|pirinc_parboiled|pirinç|
+169703|Esmer pirinç, çiğ|raw|esmer_pirinc|pirinç|
+169704|Esmer pirinç, haşlanmış|cooked|esmer_pirinc|pirinç|
+170688|Bulgur, çiğ|raw|bulgur|bulgur|
+170287|Bulgur, pişmiş|cooked|bulgur|bulgur pilavı (yağsız)|
+169699|Kuskus, çiğ|raw|kuskus||
+169700|Kuskus, pişmiş|cooked|kuskus||
+168874|Kinoa, çiğ|raw|kinoa||
+168917|Kinoa, pişmiş|cooked|kinoa||
+170284|Arpa (inci), çiğ|raw|arpa||
+170285|Arpa (inci), haşlanmış|cooked|arpa||
+170685|Karabuğday, çiğ|raw|karabugday||
+170686|Karabuğday, pişmiş|cooked|karabugday||
+169702|Darı, çiğ|raw|dari||
+168871|Darı, pişmiş|cooked|dari||
+169745|Kavılca (spelt), çiğ|raw|spelt|siyez|
+169746|Kavılca (spelt), pişmiş|cooked|spelt|siyez|
+170682|Amarant, çiğ|raw|amarant||
+170683|Amarant, pişmiş|cooked|amarant||
+173904|Yulaf ezmesi|raw|yulaf|yulaf|
+173905|Yulaf lapası (suyla)|cooked|yulaf|yulaf,porridge|
+168872|Yulaf kepeği, çiğ|raw|yulaf_kepegi|kepek|
+168873|Yulaf kepeği, pişmiş|cooked|yulaf_kepegi|kepek|
+169722|Buğday kepeği|ready||kepek|
+168892|Buğday rüşeymi|ready|||
+169761|Buğday unu, beyaz|ready||un|
+168913|Ekmeklik un|ready||un|
+168893|Tam buğday unu|ready||un,kepekli un|
+168933|İrmik|ready|||
+168885|Çavdar unu, koyu|ready||un|
+168886|Çavdar unu, orta|ready||un|
+169739|Arpa unu|ready||un|
+169741|Yulaf unu|ready||un|
+169714|Pirinç unu|ready||un|
+174288|Nohut unu|ready||un|
+169695|Mısır unu|ready||un|
+170290|Mısır unu, tam tahıl|ready||un|
+169698|Mısır nişastası|ready||nişasta|
+169717|Tapyoka|ready|||
+168147|Buğday glüteni|ready||gluten|
+168927|Makarna, kuru|raw|makarna|makarna,spagetti|
+168928|Makarna, haşlanmış|cooked|makarna|makarna,spagetti|
+169738|Tam buğday makarna, kuru|raw|makarna_tam|makarna|
+168910|Tam buğday makarna, haşlanmış|cooked|makarna_tam|makarna|
+169755|Yumurtalı erişte, kuru|raw|eriste|erişte|
+168926|Yumurtalı erişte, haşlanmış|cooked|eriste|erişte|
+169742|Pirinç eriştesi, kuru|raw|pirinc_eriste|noodle|
+168914|Pirinç eriştesi, haşlanmış|cooked|pirinc_eriste|noodle|
+# --- Ekmek ve unlu mamuller ---
+172816|Pita ekmeği, beyaz|ready||ekmek,beyaz ekmek,pide|
+174916|Pita ekmeği, tam buğday|ready||ekmek,tam buğday ekmeği|
+172688|Tam buğday ekmeği|ready||ekmek,kepekli ekmek|
+172684|Çavdar ekmeği|ready||ekmek||z
+168013|Çok tahıllı ekmek|ready||ekmek||z
+172675|Fransız ekmeği / ekşi mayalı ekmek|ready||ekmek,baget||z
+167535|Tortilla (buğday unu)|ready||lavaş,dürüm||z
+167945|Focaccia|ready||ekmek||z
+174929|Grisini|ready||||z
+174928|Galeta unu|ready||||z
+172751|Kruton|ready||||z
+174981|Peksimet|ready||||z
+172739|Çavdar gevreği (crispbread)|ready||kraker|
+172746|Kraker, tuzlu|ready||kraker||z
+174985|Kraker, buğday|ready||kraker|
+172749|Kraker, tam buğday|ready||kraker|
+170650|Çubuk kraker (pretzel), tuzlu|ready||kraker|
+174987|Kruvasan, tereyağlı|ready||||z
+174989|Kruvasan, peynirli|ready||||z
+174990|Donut, sade|ready||||z
+175062|Donut, şekerli|ready|||
+172706|Pandispanya|ready||kek||z
+175053|Kek, sade|ready||kek|
+174934|Çikolatalı pasta (kremalı)|ready||pasta,yaş pasta|
+174945|Vanilyalı pasta (kremalı)|ready||pasta,yaş pasta|
+172711|Cheesecake|ready||pasta|
+173239|Elmalı turta|ready||tart|
+172713|Browni|ready||||z
+172819|Tereyağlı bisküvi|ready||bisküvi,kurabiye|
+171867|Marie bisküvi|ready||bisküvi,petibör||z
+174971|Şekerli kurabiye|ready||kurabiye||z
+172820|Damla çikolatalı kurabiye|ready||kurabiye|
+172725|Yulaflı kurabiye|ready||kurabiye||z
+172718|Kremalı çikolatalı bisküvi|ready||bisküvi||z
+172736|Kremalı gofret|ready||gofret||z
+174088|Çikolata kaplı gofret|ready||gofret|
+# --- Şeker ve tatlılar ---
+169655|Toz şeker|ready||şeker|
+168833|Esmer şeker|ready||şeker|
+169640|Bal|ready|||
+169641|Reçel|ready|||
+167996|Tahin helvası|ready||helva|
+168000|Kakaolu fındık kreması|ready||çikolata kreması,nutella|
+167587|Sütlü çikolata|ready||çikolata|
+168754|Bademli sütlü çikolata|ready||çikolata|
+167571|Beyaz çikolata|ready||çikolata|
+170271|Bitter çikolata (%45-59)|ready||çikolata|
+170272|Bitter çikolata (%60-69)|ready||çikolata|
+170273|Bitter çikolata (%70-85)|ready||çikolata|
+169593|Kakao tozu, şekersiz|ready||kakao|
+# --- Meyveler ---
+171688|Elma, kabuklu|raw||elma|
+171689|Elma, kabuksuz|raw||elma|
+171691|Kuru elma|ready||elma|
+173944|Muz|raw|||
+169097|Portakal|raw|||
+169105|Mandalina|raw|||
+168195|Klementin|raw||mandalina|
+167746|Limon|raw|||
+167747|Limon suyu, taze|ready||limon|
+168155|Misket limonu (lime)|raw||limon|
+173033|Greyfurt|raw|||
+174683|Üzüm, çekirdeksiz|raw||üzüm|
+168165|Kuru üzüm, siyah|ready||üzüm|
+168164|Kuru üzüm, sarı (sultani)|ready||üzüm|
+171724|Kuş üzümü|ready|||
+167762|Çilek|raw|||
+167755|Ahududu|raw|||
+173946|Böğürtlen|raw|||
+171711|Yaban mersini|raw||blueberry|
+171722|Turna yemişi (cranberry)|raw|||
+169913|Dut|raw|||
+171719|Kiraz|raw|||
+173954|Vişne|raw|||
+169949|Erik|raw|||
+168162|Kuru erik|ready||erik|
+171697|Kayısı|raw|||
+173941|Kuru kayısı|ready||kayısı|
+169928|Şeftali|raw|||
+169914|Nektarin|raw|||
+169118|Armut|raw|||
+173021|İncir, taze|raw||incir|
+174665|Kuru incir|ready||incir|
+169134|Nar|raw|||
+168163|Ayva|raw|||
+169941|Trabzon hurması|raw|||
+168153|Kivi|raw|||
+169124|Ananas|raw|||
+169910|Mango|raw|||
+169926|Papaya|raw|||
+171705|Avokado|raw|||
+167765|Karpuz|raw|||
+169093|Kavun (kırkağaç / casaba)|raw||kavun|
+169911|Kavun (ballı)|raw||kavun|
+169092|Kavun (kantalup)|raw||kavun|
+171726|Hurma (deglet noor)|ready||hurma|
+168191|Hurma (medjool)|ready||hurma|
+167750|Frenk inciri|raw|||
+169908|Yenidünya|raw|||
+173032|Goji berry, kuru|ready|||
+169094|Siyah zeytin (konserve)|ready||zeytin|
+169096|Yeşil zeytin (salamura)|ready||zeytin|
+169098|Portakal suyu, taze sıkılmış|ready||meyve suyu|
+169100|Portakal suyu (paketli)|ready||meyve suyu|
+173933|Elma suyu|ready||meyve suyu|
+173042|Üzüm suyu|ready||meyve suyu|
+167787|Nar suyu|ready||meyve suyu|
+167807|Vişne suyu (ekşi)|ready||meyve suyu|
+169112|Şeftali konservesi (şuruplu)|ready||komposto|
+# --- Sebzeler ---
+170457|Domates, çiğ|raw|domates|domates|
+170050|Domates, pişmiş|cooked|domates|domates|
+168567|Kurutulmuş domates|ready||domates|
+169384|Kurutulmuş domates, yağda|ready||domates|
+170459|Domates salçası|ready||salça|
+170460|Domates püresi (konserve)|ready||domates|
+170138|Domates konservesi (kendi suyunda)|ready||domates|
+168409|Salatalık, kabuklu|raw||hıyar|
+169225|Salatalık, kabuksuz|raw||hıyar|
+168558|Salatalık turşusu (dereotlu)|ready||turşu|
+169379|Salatalık turşusu (ekşi)|ready||turşu|
+169279|Lahana turşusu|ready||turşu|
+169248|Göbek marul|raw||marul|
+169247|Marul (romaine)|raw||marul|
+169249|Kıvırcık marul|raw||marul|
+169387|Roka|raw|||
+168412|Hindiba (endive)|raw|||
+168407|Tere|raw|||
+170416|Maydanoz, taze|raw|||
+169994|Frenk soğanı|raw|||
+170076|Labada / kuzukulağı|raw|||
+168462|Ispanak, çiğ|raw|ispanak|ıspanak|
+168463|Ispanak, haşlanmış|cooked|ispanak|ıspanak|
+169228|Patlıcan, çiğ|raw|patlican||
+169229|Patlıcan, haşlanmış|cooked|patlican||
+169291|Kabak, çiğ|raw|kabak|sakız kabağı|
+169292|Kabak, haşlanmış|cooked|kabak|sakız kabağı|
+168448|Bal kabağı, çiğ|raw|balkabagi|balkabağı|
+168449|Bal kabağı, haşlanmış|cooked|balkabagi|balkabağı|
+170427|Yeşil biber (dolmalık), çiğ|raw|biber_yesil|biber|
+170428|Yeşil biber (dolmalık), haşlanmış|cooked|biber_yesil|biber|
+170024|Yeşil biber (dolmalık), sotelenmiş|cooked|biber_yesil|biber|
+170108|Kırmızı biber (kapya), çiğ|raw|biber_kirmizi|biber,kapya|
+170110|Kırmızı biber (kapya), haşlanmış|cooked|biber_kirmizi|biber,kapya|
+169383|Sarı biber|raw||biber|
+170497|Sivri biber (acı), çiğ|raw||biber,acı biber|
+170106|Acı kırmızı biber, çiğ|raw||biber,acı biber|
+168578|Çarliston benzeri biber (Macar)|raw||biber|
+170000|Soğan, çiğ|raw|sogan|kuru soğan|
+170001|Soğan, haşlanmış|cooked|sogan|kuru soğan|
+170004|Soğan, sotelenmiş|cooked|sogan|kuru soğan|
+170005|Taze soğan|raw||soğan|
+170499|Arpacık soğan|raw||soğan|
+169230|Sarımsak|raw|||
+169231|Zencefil, taze|raw|||
+170393|Havuç, çiğ|raw|havuc||
+170394|Havuç, haşlanmış|cooked|havuc||
+170026|Patates, kabuklu, çiğ|raw|patates|patates|
+170440|Patates, soyulup haşlanmış|cooked|patates|patates|
+170438|Patates, kabuğuyla haşlanmış (iç)|cooked|patates|patates|
+170093|Patates, fırında (kabuklu)|cooked|patates|patates|
+170698|Patates kızartması|cooked|patates|patates|
+168555|Patates püresi (sütlü, tereyağlı)|ready||patates|
+168482|Tatlı patates, çiğ|raw|tatli_patates|patates|
+168484|Tatlı patates, haşlanmış|cooked|tatli_patates|patates|
+168483|Tatlı patates, fırında|cooked|tatli_patates|patates|
+169975|Beyaz lahana, çiğ|raw|lahana|lahana|
+169976|Beyaz lahana, haşlanmış|cooked|lahana|lahana|
+169977|Kırmızı lahana, çiğ|raw|lahana_kirmizi|lahana|
+169978|Kırmızı lahana, haşlanmış|cooked|lahana_kirmizi|lahana|
+168421|Kara lahana, çiğ|raw|karalahana|karalahana,kale|
+169238|Kara lahana, haşlanmış|cooked|karalahana|karalahana,kale|
+170379|Brokoli, çiğ|raw|brokoli||
+169967|Brokoli, haşlanmış|cooked|brokoli||
+169986|Karnabahar, çiğ|raw|karnabahar||
+170397|Karnabahar, haşlanmış|cooked|karnabahar||
+170383|Brüksel lahanası, çiğ|raw|bruksel|lahana|
+169971|Brüksel lahanası, haşlanmış|cooked|bruksel|lahana|
+169961|Taze fasulye, çiğ|raw|taze_fasulye|fasulye|
+169141|Taze fasulye, haşlanmış|cooked|taze_fasulye|fasulye|
+170419|Bezelye, çiğ|raw|bezelye||
+170420|Bezelye, haşlanmış|cooked|bezelye||
+169998|Mısır (taze), çiğ|raw|misir|mısır|
+169999|Mısır (taze), haşlanmış|cooked|misir|mısır,haşlanmış mısır|
+169214|Mısır konservesi|ready||mısır|
+169260|Bamya, çiğ|raw|bamya||
+169261|Bamya, haşlanmış|cooked|bamya||
+169205|Enginar, çiğ|raw|enginar||
+168386|Enginar, haşlanmış|cooked|enginar||
+168389|Kuşkonmaz, çiğ|raw|kuskonmaz||
+168390|Kuşkonmaz, haşlanmış|cooked|kuskonmaz||
+169246|Pırasa, çiğ|raw|pirasa||
+168426|Pırasa, haşlanmış|cooked|pirasa||
+169988|Sap kereviz, çiğ|raw|kereviz_sap|kereviz|
+169989|Sap kereviz, haşlanmış|cooked|kereviz_sap|kereviz|
+170400|Kereviz (kök), çiğ|raw|kereviz|kereviz|
+169987|Kereviz (kök), haşlanmış|cooked|kereviz|kereviz|
+169385|Rezene|raw|||
+169145|Pancar, çiğ|raw|pancar|kırmızı pancar|
+169146|Pancar, haşlanmış|cooked|pancar|kırmızı pancar|
+169276|Kırmızı turp|raw||turp|
+170081|Beyaz turp|raw||turp|
+170465|Şalgam, çiğ|raw|salgam||
+170058|Şalgam, haşlanmış|cooked|salgam||
+169991|Pazı, çiğ|raw|pazi||
+170401|Pazı, haşlanmış|cooked|pazi||
+169274|Semizotu, çiğ|raw|semizotu||
+169275|Semizotu, haşlanmış|cooked|semizotu||
+168575|Asma yaprağı, taze|raw||yaprak|
+169393|Asma yaprağı (salamura)|ready||yaprak|
+170377|Taze bakla, çiğ|raw|bakla_taze|bakla|
+170378|Taze bakla, haşlanmış|cooked|bakla_taze|bakla|
+169251|Mantar (kültür), çiğ|raw|mantar|mantar|
+169252|Mantar (kültür), haşlanmış|cooked|mantar|mantar|
+169253|Mantar (kültür), sotelenmiş|cooked|mantar|mantar|
+168434|Kestane mantarı (kahverengi), çiğ|raw||mantar|
+169255|Portobello mantarı, çiğ|raw||mantar|
+168580|İstiridye mantarı, çiğ|raw||mantar|
+169242|Şitaki mantarı, çiğ|raw||mantar|
+# --- Baklagiller ---
+172420|Yeşil mercimek, çiğ|raw|mercimek_yesil|mercimek|
+172421|Yeşil mercimek, haşlanmış|cooked|mercimek_yesil|mercimek|
+174284|Kırmızı mercimek, çiğ|raw|mercimek_kirmizi|mercimek|2.4
+173756|Nohut, çiğ|raw|nohut||
+173757|Nohut, haşlanmış|cooked|nohut||
+173800|Nohut konservesi (süzülmüş)|ready||nohut|
+175202|Kuru fasulye, çiğ|raw|kuru_fasulye|fasulye|
+175203|Kuru fasulye, haşlanmış|cooked|kuru_fasulye|fasulye|
+175189|Barbunya, çiğ|raw|barbunya|fasulye|
+173736|Barbunya, haşlanmış|cooked|barbunya|fasulye|
+175193|Kırmızı (böbrek) fasulye, çiğ|raw|kidney|fasulye|
+173740|Kırmızı (böbrek) fasulye, haşlanmış|cooked|kidney|fasulye|
+173734|Siyah fasulye, çiğ|raw|siyah_fasulye|fasulye|
+173735|Siyah fasulye, haşlanmış|cooked|siyah_fasulye|fasulye|
+173758|Börülce, çiğ|raw|borulce||
+173759|Börülce, haşlanmış|cooked|borulce||
+175205|Kuru bakla, çiğ|raw|bakla_kuru|bakla|
+173753|Kuru bakla, haşlanmış|cooked|bakla_kuru|bakla|
+172428|Kuru bezelye (yarma), çiğ|raw|bezelye_kuru|bezelye|
+172429|Kuru bezelye (yarma), haşlanmış|cooked|bezelye_kuru|bezelye|
+174256|Maş fasulyesi, çiğ|raw|mas||
+174257|Maş fasulyesi, haşlanmış|cooked|mas||
+174270|Soya fasulyesi, çiğ|raw|soya||
+174271|Soya fasulyesi, haşlanmış|cooked|soya||
+172423|Acı bakla (termiye), çiğ|raw|lupin|termiye|
+172424|Acı bakla (termiye), haşlanmış|cooked|lupin|termiye|
+172454|Humus (ev yapımı)|ready|||
+174289|Humus (hazır)|ready|||
+172455|Falafel|ready|||
+172475|Tofu, sert|ready|||
+172476|Tofu, normal|ready|||
+173765|Soya sütü|ready|||
+174276|Soya protein izolatı|ready||protein tozu|
+# --- Tavuk ---
+171077|Tavuk göğsü, derisiz, çiğ|raw|tavuk_gogus|tavuk,göğüs|
+171534|Tavuk göğsü, ızgara|cooked|tavuk_gogus|tavuk,göğüs|
+171477|Tavuk göğsü, fırında|cooked|tavuk_gogus|tavuk,göğüs|
+171478|Tavuk göğsü, haşlanmış|cooked|tavuk_gogus|tavuk,göğüs|
+171078|Tavuk göğsü, tavada kızartılmış|cooked|tavuk_gogus|tavuk,göğüs|
+171474|Tavuk göğsü, derili, çiğ|raw|tavuk_gogus_derili|tavuk,göğüs|
+171075|Tavuk göğsü, derili, fırında|cooked|tavuk_gogus_derili|tavuk,göğüs|
+173627|Tavuk üst but, derisiz, çiğ|raw|tavuk_ustbut|tavuk,but,pirzola|
+172388|Tavuk üst but, derisiz, fırında|cooked|tavuk_ustbut|tavuk,but,pirzola|
+172389|Tavuk üst but, derisiz, haşlanmış|cooked|tavuk_ustbut|tavuk,but|
+172385|Tavuk üst but, derili, çiğ|raw|tavuk_ustbut_derili|tavuk,but|
+173625|Tavuk üst but, derili, fırında|cooked|tavuk_ustbut_derili|tavuk,but|
+173626|Tavuk üst but, derili, haşlanmış|cooked|tavuk_ustbut_derili|tavuk,but|
+173614|Tavuk baget, derisiz, çiğ|raw|tavuk_baget|tavuk,baget|
+172376|Tavuk baget, derisiz, fırında|cooked|tavuk_baget|tavuk,baget|
+172377|Tavuk baget, derisiz, haşlanmış|cooked|tavuk_baget|tavuk,baget|
+172373|Tavuk baget, derili, çiğ|raw|tavuk_baget_derili|tavuk,baget|
+173612|Tavuk baget, derili, fırında|cooked|tavuk_baget_derili|tavuk,baget|
+173619|Tavuk but (kalçalı), derisiz, çiğ|raw|tavuk_but|tavuk,but|
+172380|Tavuk but (kalçalı), derisiz, fırında|cooked|tavuk_but|tavuk,but|
+172381|Tavuk but (kalçalı), derisiz, haşlanmış|cooked|tavuk_but|tavuk,but|
+173632|Tavuk kanat, derisiz, çiğ|raw|tavuk_kanat|tavuk,kanat|
+172392|Tavuk kanat, derisiz, fırında|cooked|tavuk_kanat|tavuk,kanat|
+172390|Tavuk kanat, derili, çiğ|raw|tavuk_kanat_derili|tavuk,kanat|
+173630|Tavuk kanat, derili, fırında|cooked|tavuk_kanat_derili|tavuk,kanat|
+171052|Tavuk eti (bütün, derisiz), çiğ|raw|tavuk_butun|tavuk|
+171054|Tavuk eti (bütün, derisiz), fırında|cooked|tavuk_butun|tavuk|
+171451|Tavuk eti (bütün, derisiz), haşlanmış|cooked|tavuk_butun|tavuk,haşlanmış tavuk|
+171447|Tavuk eti (bütün, derili), çiğ|raw|tavuk_butun_derili|tavuk|
+171450|Tavuk eti (bütün, derili), fırında|cooked|tavuk_butun_derili|tavuk|
+171051|Tavuk eti (bütün, derili), haşlanmış|cooked|tavuk_butun_derili|tavuk|
+171116|Tavuk kıyma, çiğ|raw|tavuk_kiyma|tavuk,kıyma|
+171117|Tavuk kıyma, pişmiş|cooked|tavuk_kiyma|tavuk,kıyma|
+171060|Tavuk ciğeri, çiğ|raw|tavuk_ciger|ciğer|
+171061|Tavuk ciğeri, haşlanmış|cooked|tavuk_ciger|ciğer|
+174491|Tavuk ciğeri, tavada|cooked|tavuk_ciger|ciğer|
+171456|Tavuk taşlığı, çiğ|raw|taslik|taşlık|
+171457|Tavuk taşlığı, haşlanmış|cooked|taslik|taşlık|
+171458|Tavuk yüreği, çiğ|raw|tavuk_yurek|yürek|
+171059|Tavuk yüreği, haşlanmış|cooked|tavuk_yurek|yürek|
+# --- Hindi, ördek, bıldırcın ---
+174515|Hindi göğsü, derisiz, çiğ|raw|hindi_gogus|hindi|
+174516|Hindi göğsü, derisiz, fırında|cooked|hindi_gogus|hindi|
+171505|Hindi kıyma, çiğ|raw|hindi_kiyma|hindi,kıyma|
+171506|Hindi kıyma, pişmiş|cooked|hindi_kiyma|hindi,kıyma|
+172875|Hindi baget, derisiz, çiğ|raw|hindi_baget|hindi|
+172878|Hindi baget, derisiz, fırında|cooked|hindi_baget|hindi|
+174518|Hindi üst but, derisiz, çiğ|raw|hindi_ustbut|hindi|
+172877|Hindi üst but, derisiz, fırında|cooked|hindi_ustbut|hindi|
+172941|Hindi füme (dilimli)|ready||hindi,şarküteri|
+172937|Hindi salam|ready||salam,şarküteri|
+171625|Hindi sosis|ready||sosis|
+172410|Ördek eti, derisiz, çiğ|raw|ordek||
+172411|Ördek eti, derisiz, fırında|cooked|ordek||
+172419|Bıldırcın, çiğ|raw|bildircin||
+169902|Bıldırcın, pişmiş|cooked|bildircin||
+# --- Dana / sığır ---
+171790|Dana kıyma (%5 yağ), çiğ|raw|kiyma5|kıyma,yağsız kıyma|
+174028|Dana kıyma (%5 yağ), tavada|cooked|kiyma5|kıyma|
+171791|Dana kıyma (%5 yağ), ızgara köfte|cooked|kiyma5|kıyma,köfte|
+174030|Dana kıyma (%10 yağ), çiğ|raw|kiyma10|kıyma,az yağlı kıyma|
+171794|Dana kıyma (%10 yağ), tavada|cooked|kiyma10|kıyma|
+174031|Dana kıyma (%10 yağ), ızgara köfte|cooked|kiyma10|kıyma,köfte|
+171796|Dana kıyma (%15 yağ), çiğ|raw|kiyma15|kıyma|
+174034|Dana kıyma (%15 yağ), tavada|cooked|kiyma15|kıyma|
+174032|Dana kıyma (%15 yağ), ızgara köfte|cooked|kiyma15|kıyma,köfte|
+174036|Dana kıyma (%20 yağ), çiğ|raw|kiyma20|kıyma,orta yağlı kıyma|
+171799|Dana kıyma (%20 yağ), tavada|cooked|kiyma20|kıyma|
+171797|Dana kıyma (%20 yağ), ızgara köfte|cooked|kiyma20|kıyma,köfte|
+174037|Dana kıyma (%25 yağ), çiğ|raw|kiyma25|kıyma,yağlı kıyma|
+174040|Dana kıyma (%25 yağ), tavada|cooked|kiyma25|kıyma|
+174038|Dana kıyma (%25 yağ), ızgara köfte|cooked|kiyma25|kıyma,köfte|
+171757|Dana but (yağsız), çiğ|raw|dana_but|dana eti,kuşbaşı|
+168649|Dana but (yağsız), ızgara|cooked|dana_but|dana eti,biftek|
+171762|Dana nuar (yağsız), çiğ|raw|nuar|dana eti|
+171772|Dana nuar (yağsız), ızgara|cooked|nuar|dana eti,biftek|
+171767|Dana bonfile, çiğ|raw|bonfile|dana eti,bonfile|
+170641|Dana bonfile, ızgara|cooked|bonfile|dana eti,bonfile,biftek|
+174055|Dana kontrfile (yağsız), çiğ|raw|kontrfile|dana eti,sirloin|
+174054|Dana kontrfile (yağsız), ızgara|cooked|kontrfile|dana eti,biftek|
+172143|Dana antrikot (yağsız), çiğ|raw|antrikot|dana eti,ribeye|
+172142|Dana antrikot (yağsız), ızgara|cooked|antrikot|dana eti,biftek|
+174051|Dana kol (yağsız), çiğ|raw|dana_kol|dana eti,kuşbaşı|
+174050|Dana kol (yağsız), kısık ateşte|cooked|dana_kol|dana eti,haşlama|
+174048|Dana döş (yağsız), çiğ|raw|dana_dos|dana eti,döş|
+174047|Dana döş (yağsız), kısık ateşte|cooked|dana_dos|dana eti,döş|
+175290|Dana (genç) kıyma, çiğ|raw|dana_genc_kiyma|kıyma|
+175291|Dana (genç) kıyma, ızgara|cooked|dana_genc_kiyma|kıyma,köfte|
+172570|Dana incik, çiğ|raw|incik|dana eti|
+172571|Dana incik, kısık ateşte|cooked|incik|dana eti|
+169451|Dana ciğeri, çiğ|raw|dana_ciger|ciğer|
+168627|Dana ciğeri, tavada|cooked|dana_ciger|ciğer|
+168626|Dana ciğeri, kısık ateşte|cooked|dana_ciger|ciğer|
+170196|Dana dili, çiğ|raw|dana_dil|dil|
+170598|Dana dili, haşlanmış|cooked|dana_dil|dil|
+170599|İşkembe, çiğ|raw|iskembe||
+174769|İşkembe, haşlanmış|cooked|iskembe||
+169449|Dana böbreği, çiğ|raw|dana_bobrek|böbrek|
+169450|Dana böbreği, haşlanmış|cooked|dana_bobrek|böbrek|
+168622|Dana beyni, çiğ|raw|dana_beyin|beyin|
+168624|Dana beyni, haşlanmış|cooked|dana_beyin|beyin|
+168625|Dana yüreği, çiğ|raw|dana_yurek|yürek|
+169448|Dana yüreği, haşlanmış|cooked|dana_yurek|yürek|
+170604|Kurutulmuş sığır eti (pastırma benzeri)|ready||pastırma,şarküteri|
+170606|Sığır eti sosis, tütsülenmiş|ready||sosis|
+173862|Sığır sosis (frankfurter)|ready||sosis|
+172935|Sığır salam|ready||salam,şarküteri|
+174570|Dana rosto (dilimli)|ready||şarküteri,dana jambon|
+# --- Kuzu, keçi ---
+174313|Kuzu but (yağsız), çiğ|raw|kuzu_but|kuzu eti|
+174314|Kuzu but (yağsız), fırında|cooked|kuzu_but|kuzu eti|
+174311|Kuzu but (yağıyla), çiğ|raw|kuzu_but_yagli|kuzu eti|
+174312|Kuzu but (yağıyla), fırında|cooked|kuzu_but_yagli|kuzu eti|
+172491|Kuzu pirzola (yağsız), çiğ|raw|kuzu_pirzola|kuzu eti,pirzola|
+172492|Kuzu pirzola (yağsız), ızgara|cooked|kuzu_pirzola|kuzu eti,pirzola|
+174319|Kuzu pirzola (yağıyla), çiğ|raw|kuzu_pirzola_yagli|kuzu eti,pirzola|
+172489|Kuzu pirzola (yağıyla), ızgara|cooked|kuzu_pirzola_yagli|kuzu eti,pirzola|
+172493|Kuzu kaburga (yağsız), çiğ|raw|kuzu_kaburga|kuzu eti,kaburga|
+172494|Kuzu kaburga (yağsız), ızgara|cooked|kuzu_kaburga|kuzu eti,kaburga|
+172496|Kuzu kol (yağıyla), çiğ|raw|kuzu_kol|kuzu eti|
+172497|Kuzu kol (yağıyla), kısık ateşte|cooked|kuzu_kol|kuzu eti|
+172508|Kuzu kuşbaşı, çiğ|raw|kuzu_kusbasi|kuzu eti,kuşbaşı,şiş|
+172510|Kuzu kuşbaşı, ızgara (şiş)|cooked|kuzu_kusbasi|kuzu eti,şiş kebap|
+172509|Kuzu kuşbaşı, kısık ateşte (güveç)|cooked|kuzu_kusbasi|kuzu eti,güveç|
+174370|Kuzu kıyma, çiğ|raw|kuzu_kiyma|kıyma|
+172544|Kuzu kıyma, ızgara|cooked|kuzu_kiyma|kıyma,köfte|
+172531|Kuzu ciğeri, çiğ|raw|kuzu_ciger|ciğer|
+172533|Kuzu ciğeri, tavada|cooked|kuzu_ciger|ciğer,arnavut ciğeri|
+174354|Kuzu böbreği, çiğ|raw|kuzu_bobrek|böbrek|
+174355|Kuzu böbreği, kısık ateşte|cooked|kuzu_bobrek|böbrek|
+172525|Kuzu beyni, çiğ|raw|kuzu_beyin|beyin|
+172526|Kuzu beyni, kısık ateşte|cooked|kuzu_beyin|beyin|
+172527|Kuzu yüreği, çiğ|raw|kuzu_yurek|yürek|
+172528|Kuzu yüreği, kısık ateşte|cooked|kuzu_yurek|yürek|
+175303|Keçi eti, çiğ|raw|keci||
+175304|Keçi eti, fırında|cooked|keci||
+# --- Balık ve deniz ürünleri ---
+175142|Levrek, çiğ|raw|levrek|balık|
+173694|Levrek, ızgara/fırın|cooked|levrek|balık|
+175141|Mercan / porgy (scup), çiğ|raw|porgy|balık,çipura|
+174241|Mercan / porgy (scup), ızgara/fırın|cooked|porgy|balık,çipura|
+174182|Hamsi, çiğ|raw|hamsi|balık|0.8
+174183|Hamsi konservesi (yağlı)|ready||balık|
+175119|Uskumru, çiğ|raw|uskumru|balık|
+175120|Uskumru, ızgara/fırın|cooked|uskumru|balık|
+175116|Ringa, çiğ|raw|ringa|balık|
+175117|Ringa, ızgara/fırın|cooked|ringa|balık|
+175167|Somon (çiftlik), çiğ|raw|somon|balık|
+175168|Somon (çiftlik), ızgara/fırın|cooked|somon|balık|
+173686|Somon (yabani), çiğ|raw|somon_yabani|balık|
+171998|Somon (yabani), ızgara/fırın|cooked|somon_yabani|balık|
+173717|Alabalık (çiftlik), çiğ|raw|alabalik|balık|
+173718|Alabalık (çiftlik), ızgara/fırın|cooked|alabalik|balık|
+175123|Kefal, çiğ|raw|kefal|balık|
+175124|Kefal, ızgara/fırın|cooked|kefal|balık|
+171949|Lüfer, çiğ|raw|lufer|balık|
+174229|Lüfer, ızgara/fırın|cooked|lufer|balık|
+173703|Kılıç balığı, çiğ|raw|kilic|balık|
+173704|Kılıç balığı, ızgara/fırın|cooked|kilic|balık|
+173710|Kalkan, çiğ|raw|kalkan|balık|
+174245|Kalkan, ızgara/fırın|cooked|kalkan|balık|
+173713|Mezgit, çiğ|raw|mezgit|balık|
+175161|Mezgit, ızgara/fırın|cooked|mezgit|balık|
+171955|Morina, çiğ|raw|morina|balık|
+171956|Morina, ızgara/fırın|cooked|morina|balık|
+173706|Orkinos (ton), çiğ|raw|ton|balık,ton balığı|
+173707|Orkinos (ton), ızgara/fırın|cooked|ton|balık,ton balığı|
+175156|Çizgili orkinos (palamut benzeri), çiğ|raw|skipjack|balık,palamut|0.8
+175176|Tilapya, çiğ|raw|tilapya|balık|
+175177|Tilapya, ızgara/fırın|cooked|tilapya|balık|
+175139|Sardalya konservesi (yağlı)|ready||balık|
+173708|Ton balığı konservesi (yağlı, süzülmüş)|ready||balık,ton balığı|
+173709|Ton balığı konservesi (suda, süzülmüş)|ready||balık,ton balığı|
+174216|Midye, çiğ|raw|midye||
+174217|Midye, haşlanmış|cooked|midye||
+174223|Kalamar, çiğ|raw|kalamar||
+171982|Kalamar tava|cooked|kalamar||
+174218|Ahtapot, çiğ|raw|ahtapot||
+174249|Ahtapot, haşlanmış|cooked|ahtapot||
+175179|Karides, çiğ|raw|karides||
+175180|Karides, pişmiş|cooked|karides||
+# --- Atıştırmalık ve hazır yiyecek ---
+169677|Patates cipsi, tuzlu|ready||cips|
+167962|Patates cipsi, barbekü|ready||cips|
+167963|Patates cipsi, soğan-krema|ready||cips|
+173143|Mısır cipsi (tortilla)|ready||cips|
+167959|Patlamış mısır (yağsız)|ready||popcorn|
+169861|Patlamış mısır (yağda, tuzsuz)|ready||popcorn|
+168107|Pirinç patlağı|ready|||
+170693|Hamburger (tek köfte, sade)|ready||||z
+170690|Cheeseburger (tek köfte, sade)|ready||hamburger||z
+170317|Pizza, peynirli|ready||||z
+# --- İçecekler ---
+171890|Filtre kahve|ready||kahve,americano|
+171891|Espresso|ready||kahve|
+174130|Hazır kahve (suyla)|ready||kahve,granül kahve|
+171893|Hazır kahve, toz|ready||kahve|
+173227|Siyah çay (demlenmiş)|ready||çay|
+171917|Yeşil çay (demlenmiş)|ready||çay|
+174156|Papatya çayı|ready||çay|
+173232|Bitki çayı|ready||çay|
+171946|Hibiskus çayı|ready||çay|
+174852|Kola|ready||gazlı içecek|
+175099|Kola, şekersiz|ready||light kola,zero kola,gazlı içecek|
+173205|Limonlu gazoz|ready||gazoz,gazlı içecek|
+174854|Portakallı gazoz|ready||gazoz,gazlı içecek|
+174842|Soda|ready||maden suyu|
+171869|Tonik|ready|||
+173182|Kakaolu içecek tozu (şekerli)|ready||sıcak çikolata|
+171277|Sıcak çikolata (sütlü)|ready||kakao|
+174832|Badem sütü, şekersiz|ready|||
+168746|Bira|ready|||
+174863|Alkolsüz bira|ready||bira|
+173190|Kırmızı şarap|ready||şarap|
+174837|Beyaz şarap|ready||şarap|
+171908|Roze şarap|ready||şarap|
+171920|Rakı / 45° sert içki|ready||rakı,viski|
+174815|Votka / cin / viski (40°)|ready||votka,cin,viski|

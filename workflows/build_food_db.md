@@ -1,0 +1,51 @@
+# Besin veritabanını oluşturma
+
+## Amaç
+Uygulamaya gömülen `app/public/data/foods.json` dosyasını üretmek: temel besinler (USDA) ve
+Türkiye'deki paketli ürünler (Open Food Facts), tümü 100 g / 100 ml başına değerlerle.
+
+## Adımlar
+
+1. **USDA SR Legacy'yi indir**: `python tools/fetch_usda.py`
+   - ~6 MB zip, `.tmp/usda/sr_legacy/` altına açılır. Tek seferlik; SR Legacy 2018'den beri güncellenmiyor.
+2. **Open Food Facts Türkiye** (isteğe bağlı): `python tools/fetch_off_tr.py`
+   - Tam dökümü (~1,6 GB gzip) diske yazmadan akış halinde okur, yalnızca `countries_tags` içinde
+     `en:turkey` olan satırları `.tmp/off/tr_products.jsonl` dosyasına yazar. Aralık 2026'da ~2 dakika sürdü
+     (4,96 milyon satırdan 12.190 Türkiye ürünü).
+   - Ardından `python tools/fetch_off_names.py`: dökümde adı boş olan ama besin değeri olan ürünlerin
+     (~540) Türkçe adlarını barkodla tek tek API'den çeker (`.tmp/off/names.json`, dakikada ~90 istek, ~6 dk).
+     Döküm yalnızca ana dildeki adı taşıyor; `product_name_tr` çoğu zaman API'de var.
+3. **Veritabanını derle**: `python tools/build_food_db.py`
+   - Çıktı: `app/public/data/foods.json` ve `.tmp/food_db_report.md` (sayılar, değer doluluğu, reddedilenler,
+     pişirme verimleri, her Türkçe adın USDA açıklaması).
+4. **Raporu kontrol et**: Türkçe ad ↔ USDA açıklaması eşleşmeleri, verimler (makul aralık: tahıl/baklagil 2–4,
+   et/balık 0,6–0,85) ve doluluk tablosu.
+5. **Uygulamayı derle**: `cd app && npm run build`.
+
+## Yeni USDA besini eklemek
+`tools/data/usda_curated.psv` dosyasına satır ekle: `fdc_id|ad|durum|eşleşme|eş anlamlılar|verim|not`.
+- `durum`: `raw` (çiğ), `cooked` (pişmiş), `ready` (olduğu gibi yenen).
+- Aynı `eşleşme` anahtarı çiğ ve pişmiş kayıtları bağlar; tam bir `raw` kaydı olmalı.
+- Pişmiş karşılığı olmayan çiğ kayıtta `verim` (pişmiş/çiğ ağırlık) elle verilir, ör. kırmızı mercimek 2,4.
+- `not` = `z`: ABD ürünü zenginleştirilmiş undan yapılmış; uygulamada uyarı gösterilir.
+- fdc_id bulmak için `.tmp/usda/sr_legacy/.../food.csv` içinde açıklamaya göre ara.
+
+## Öğrenilenler ve kısıtlar
+- **TürKomp kullanılmıyor**: sitenin alt bilgisinde "içeriğin izinsiz kopyalanması ve dağıtılması yasaktır"
+  yazıyor; veriler yalnızca sitede kişisel görüntüleme için ücretsiz, toplu kullanım ücretli lisans istiyor
+  (bursagida@tarimorman.gov.tr). İzin alınırsa ayrı bir araçla eklenebilir.
+- **Open Food Facts arama API'si (v1 ve v2) 2026'da hesap istiyor**; barkodla tek ürün sorgusu
+  (`/api/v2/product/<barkod>`) hâlâ açık. Toplu veri için tek hesapsız yol günlük CSV dökümü.
+  Döküm sekmeyle ayrılmış, tırnaksız (`csv.QUOTE_NONE`); besinler `_100g` sütunlarında **gram** cinsinden
+  (vitamin/mineral dahil), enerji kcal.
+- **Zenginleştirme**: ABD'de un, pirinç, makarna demir/B vitamini/folik asitle zenginleştirilir, Türkiye'de
+  zorunlu değil. Mümkünse `unenriched` kayıtlar seçildi; seçilemeyen unlu mamuller `z` notuyla işaretli.
+- **Süt**: ABD sütü D vitaminli; `without added vitamin A and vitamin D` kayıtları seçildi.
+- **Verim hesabı**: yağsız kuru madde (100 − su − yağ) pişirmede korunur varsayımıyla
+  `verim = çiğ_YKM / pişmiş_YKM`. Haşlanan sebzelerde çözünen katı madde suya geçtiği için verim 1'in
+  biraz üstünde çıkabilir (pırasa 1,86 gibi); bu yalnızca çiğ ağırlık → pişmiş dönüşümünü etkiler ve
+  enerjiyi yaklaşık korur.
+- **Boş değer ≠ sıfır**: kaynakta ölçülmemiş besin JSON'a yazılmaz; uygulama "veri yok" gösterir.
+  SR Legacy'de biyotin ve iyot hiç yok, florür %14 dolu.
+- OFF kayıtlarında enerji makrolarla (4P + 4K + 9Y + 2Lif + 7Alkol) %15 + 15 kcal'den fazla tutmazsa ürün
+  reddedilir.

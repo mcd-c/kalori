@@ -1,0 +1,316 @@
+"""Build app/public/data/foods.json from the curated USDA list and Open Food Facts Turkey.
+
+Inputs
+  tools/data/usda_curated.psv           curated SR Legacy foods with Turkish names
+  .tmp/usda/sr_legacy/.../*.csv         from tools/fetch_usda.py
+  .tmp/off/tr_products.jsonl            from tools/fetch_off_tr.py (optional)
+Outputs
+  app/public/data/foods.json            the embedded lookup table
+  .tmp/food_db_report.md                counts, nutrient coverage, rejected rows
+
+Usage: python tools/build_food_db.py
+"""
+import csv
+import datetime
+import json
+import pathlib
+import re
+import statistics
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+SR = next((ROOT / ".tmp" / "usda" / "sr_legacy").glob("FoodData_Central_sr_legacy_food_csv_*"), None)
+CURATED = ROOT / "tools" / "data" / "usda_curated.psv"
+OFF = ROOT / ".tmp" / "off" / "tr_products.jsonl"
+OFF_NAMES = ROOT / ".tmp" / "off" / "names.json"
+OUT = ROOT / "app" / "public" / "data" / "foods.json"
+REPORT = ROOT / ".tmp" / "food_db_report.md"
+
+# App nutrient key -> SR Legacy nutrient number(s), first one present wins.
+# Units follow the app: g, mg or µg as in SR Legacy.
+SR_NUTRIENTS = {
+    "energy": ["208"], "protein": ["203"], "carbs": ["205"], "sugar": ["269", "269.3"],
+    "fiber": ["291"], "fat": ["204"], "satFat": ["606"], "mufa": ["645"], "pufa": ["646"],
+    "transFat": ["605"], "cholesterol": ["601"], "water": ["255"], "alcohol": ["221"],
+    "caffeine": ["262"], "vitA": ["320"], "vitD": ["328"], "vitE": ["323"], "vitK": ["430"],
+    "vitC": ["401"], "thiamin": ["404"], "riboflavin": ["405"], "niacin": ["406"],
+    "pantothenic": ["410"], "vitB6": ["415"], "biotin": ["416"], "folate": ["435", "417"],
+    "vitB12": ["418"], "choline": ["421"], "calcium": ["301"], "iron": ["303"],
+    "magnesium": ["304"], "phosphorus": ["305"], "potassium": ["306"], "sodium": ["307"],
+    "zinc": ["309"], "copper": ["312"], "manganese": ["315"], "selenium": ["317"],
+    "iodine": ["314"], "fluoride": ["313"],
+}
+NUTRIENT_KEYS = list(SR_NUTRIENTS) + ["omega3", "omega6"]
+# omega-3 = ALA (851, else undifferentiated 18:3) + EPA + DPA + DHA; omega-6 = LA (675, else 18:2) + AA (20:4)
+OMEGA3 = (["851", "619"], ["629", "631", "621"])
+OMEGA6 = (["675", "618"], ["620"])
+
+# Open Food Facts stores every nutrient per 100 g in grams (energy in kcal); factor converts to app units.
+OFF_NUTRIENTS = {
+    "fat": ("fat_100g", 1), "satFat": ("saturated-fat_100g", 1), "transFat": ("trans-fat_100g", 1),
+    "mufa": ("monounsaturated-fat_100g", 1), "pufa": ("polyunsaturated-fat_100g", 1),
+    "omega3": ("omega-3-fat_100g", 1), "omega6": ("omega-6-fat_100g", 1),
+    "cholesterol": ("cholesterol_100g", 1e3), "carbs": ("carbohydrates_100g", 1),
+    "sugar": ("sugars_100g", 1), "fiber": ("fiber_100g", 1), "protein": ("proteins_100g", 1),
+    "caffeine": ("caffeine_100g", 1e3), "vitA": ("vitamin-a_100g", 1e6), "vitD": ("vitamin-d_100g", 1e6),
+    "vitE": ("vitamin-e_100g", 1e3), "vitK": ("vitamin-k_100g", 1e6), "vitC": ("vitamin-c_100g", 1e3),
+    "thiamin": ("vitamin-b1_100g", 1e3), "riboflavin": ("vitamin-b2_100g", 1e3),
+    "niacin": ("vitamin-pp_100g", 1e3), "vitB6": ("vitamin-b6_100g", 1e3),
+    "folate": ("vitamin-b9_100g", 1e6), "vitB12": ("vitamin-b12_100g", 1e6),
+    "biotin": ("biotin_100g", 1e6), "pantothenic": ("pantothenic-acid_100g", 1e3),
+    "calcium": ("calcium_100g", 1e3), "iron": ("iron_100g", 1e3), "magnesium": ("magnesium_100g", 1e3),
+    "phosphorus": ("phosphorus_100g", 1e3), "potassium": ("potassium_100g", 1e3),
+    "zinc": ("zinc_100g", 1e3), "copper": ("copper_100g", 1e3), "manganese": ("manganese_100g", 1e3),
+    "selenium": ("selenium_100g", 1e6), "iodine": ("iodine_100g", 1e6), "fluoride": ("fluoride_100g", 1e6),
+}
+
+ENRICHED_NOTE = ("ABD ürünü, zenginleştirilmiş undan yapılır: demir, B1, B2, B3 ve folat "
+                 "Türkiye'deki karşılığından yüksek görünebilir.")
+
+ML_PER_UNIT = {"cup": 236.588, "tbsp": 14.787, "tablespoon": 14.787, "tsp": 4.929,
+               "teaspoon": 4.929, "fl oz": 29.574}
+VOLUME_RE = re.compile(r"^(cup|tbsp|tablespoon|tsp|teaspoon|fl oz)( \([^)]*\))?$")
+
+
+def rnd(x: float) -> float:
+    """Three significant digits, at most three decimals: enough for a lookup table."""
+    if x == 0:
+        return 0
+    digits = max(0, min(3, 2 - int(f"{abs(x):e}".split("e")[1])))
+    v = round(x, digits)
+    return int(v) if v == int(v) else v
+
+
+def read_csv(name: str):
+    with open(SR / name, encoding="utf-8", newline="") as f:
+        yield from csv.DictReader(f)
+
+
+def load_usda(report: list[str]) -> list[dict]:
+    rows = []
+    for line in CURATED.read_text(encoding="utf-8").splitlines():
+        if not line.strip() or line.startswith("#") or line.startswith("fdc_id|"):
+            continue
+        fdc, name, state, pair, aliases, yld, note = (line.split("|") + [""] * 7)[:7]
+        assert state in ("raw", "cooked", "ready"), line
+        assert note.strip() in ("", "z"), line
+        rows.append(dict(fdc=fdc.strip(), name=name.strip(), state=state, pair=pair.strip(),
+                         aliases=[a.strip() for a in aliases.split(",") if a.strip()],
+                         yield_override=float(yld) if yld.strip() else None,
+                         enriched=note.strip() == "z"))
+    ids = {r["fdc"] for r in rows}
+    dupes = {i for i in ids if sum(r["fdc"] == i for r in rows) > 1}
+    assert not dupes, f"duplicate fdc ids: {dupes}"
+
+    nbr_by_id = {n["id"]: n["nutrient_nbr"] for n in read_csv("nutrient.csv")}
+    desc = {f["fdc_id"]: f["description"] for f in read_csv("food.csv") if f["fdc_id"] in ids}
+    missing = ids - desc.keys()
+    assert not missing, f"fdc ids not in SR Legacy: {missing}"
+
+    amounts: dict[str, dict[str, float]] = {i: {} for i in ids}
+    for fn in read_csv("food_nutrient.csv"):
+        if fn["fdc_id"] in ids and fn["amount"] != "":
+            amounts[fn["fdc_id"]][nbr_by_id.get(fn["nutrient_id"], "")] = float(fn["amount"])
+
+    densities: dict[str, list[float]] = {}
+    for p in read_csv("food_portion.csv"):
+        if p["fdc_id"] in ids and p["gram_weight"]:
+            m = VOLUME_RE.match(p["modifier"].strip())
+            if m and float(p["amount"] or 0) > 0:
+                ml = float(p["amount"]) * ML_PER_UNIT[m.group(1)]
+                densities.setdefault(p["fdc_id"], []).append(float(p["gram_weight"]) / ml)
+
+    foods = []
+    for r in rows:
+        a = amounts[r["fdc"]]
+        v = {}
+        for key, nbrs in SR_NUTRIENTS.items():
+            for n in nbrs:
+                if n in a:
+                    v[key] = rnd(a[n])
+                    break
+        for key, (first, rest) in (("omega3", OMEGA3), ("omega6", OMEGA6)):
+            base = next((a[n] for n in first if n in a), None)
+            if base is not None:
+                v[key] = rnd(base + sum(a.get(n, 0) for n in rest))
+        food = {"id": f"u{r['fdc']}", "n": r["name"], "s": r["state"], "u": "g", "src": "usda", "v": v}
+        if r["aliases"]:
+            food["a"] = r["aliases"]
+        if r["pair"]:
+            food["p"] = r["pair"]
+        if r["fdc"] in densities:
+            food["d"] = rnd(statistics.median(densities[r["fdc"]]))
+        if r["enriched"]:
+            food["note"] = ENRICHED_NOTE
+        food["_desc"] = desc[r["fdc"]]
+        food["_yield_override"] = r["yield_override"]
+        foods.append(food)
+
+    add_yields(foods, report)
+    report.append(f"\n## USDA SR Legacy\n\n{len(foods)} besin.\n")
+    report.append("| ad | USDA açıklaması |\n|---|---|")
+    report.extend(f"| {f['n']} | {f['_desc']} |" for f in foods)
+    for f in foods:
+        del f["_desc"], f["_yield_override"]
+    return foods
+
+
+def fat_free_dry_matter(v: dict) -> float | None:
+    if "water" not in v or "fat" not in v:
+        return None
+    return 100 - v["water"] - v["fat"]
+
+
+def add_yields(foods: list[dict], report: list[str]) -> None:
+    """y = cooked weight / raw weight. Fat-free dry matter (protein, carbohydrate, minerals)
+    is what survives boiling, roasting and frying: water and fat move in and out, so the
+    ratio of fat-free dry matter per 100 g between the raw and cooked entry gives the yield."""
+    report.append("\n## Pişirme verimleri (pişmiş / çiğ ağırlık)\n")
+    by_pair: dict[str, list[dict]] = {}
+    for f in foods:
+        if "p" in f:
+            by_pair.setdefault(f["p"], []).append(f)
+    for key, group in by_pair.items():
+        raws = [f for f in group if f["s"] == "raw"]
+        cooked = [f for f in group if f["s"] == "cooked"]
+        assert len(raws) == 1, f"pair {key} needs exactly one raw entry, has {len(raws)}"
+        raw = raws[0]
+        if not cooked:
+            assert raw["_yield_override"], f"pair {key} has no cooked entry and no yield"
+            raw["y"] = raw["_yield_override"]
+            report.append(f"- {raw['n']}: {raw['y']} (elle verilen, pişmiş kaydı yok)")
+            continue
+        r_ffdm = fat_free_dry_matter(raw["v"])
+        for c in cooked:
+            c_ffdm = fat_free_dry_matter(c["v"])
+            assert r_ffdm and c_ffdm, f"water/fat missing for yield in pair {key}"
+            c["y"] = rnd(r_ffdm / c_ffdm)
+            report.append(f"- {c['n']}: {c['y']}")
+
+
+def load_off(report: list[str]) -> list[dict]:
+    if not OFF.exists():
+        report.append("\n## Open Food Facts\n\nAtlandı: .tmp/off/tr_products.jsonl yok (tools/fetch_off_tr.py).\n")
+        return []
+    # Names the export leaves empty, looked up by barcode (tools/fetch_off_names.py).
+    names = json.loads(OFF_NAMES.read_text(encoding="utf-8")) if OFF_NAMES.exists() else {}
+    foods, rejected, seen = [], {}, set()
+    by_key: dict[tuple, dict] = {}
+    merged = 0
+
+    def reject(reason: str) -> None:
+        rejected[reason] = rejected.get(reason, 0) + 1
+
+    for line in OFF.read_text(encoding="utf-8").splitlines():
+        p = json.loads(line)
+        code = (p.get("code") or "").strip()
+        looked_up = names.get(code, {})
+        name = (p.get("product_name") or looked_up.get("name") or "").strip()
+        if not re.fullmatch(r"\d{8,14}", code):
+            reject("geçersiz barkod")
+            continue
+        if code in seen:
+            reject("tekrarlanan barkod")
+            continue
+        if not name:
+            reject("ad yok")
+            continue
+
+        def num(col: str) -> float | None:
+            try:
+                x = float(p.get(col) or "")
+            except ValueError:
+                return None
+            return x if x >= 0 else None
+
+        kcal = num("energy-kcal_100g")
+        if kcal is None and num("energy_100g") is not None:
+            kcal = num("energy_100g") / 4.184
+        prot, fat, carb = num("proteins_100g"), num("fat_100g"), num("carbohydrates_100g")
+        if None in (kcal, prot, fat, carb):
+            reject("enerji veya makro eksik")
+            continue
+        if max(prot, fat, carb) > 100 or prot + fat + carb > 105 or kcal > 900:
+            reject("100 g'ı aşan değer")
+            continue
+        fiber = num("fiber_100g") or 0
+        alcohol_g = (num("alcohol_100g") or 0) * 0.789  # OFF alcohol is % vol
+        expected = 4 * prot + 4 * carb + 9 * fat + 2 * fiber + 7 * alcohol_g
+        if abs(kcal - expected) > 0.15 * max(kcal, expected) + 15:
+            reject("enerji makrolarla tutarsız")
+            continue
+        v = {"energy": rnd(kcal)}
+        for key, (col, factor) in OFF_NUTRIENTS.items():
+            x = num(col)
+            if x is not None:
+                v[key] = rnd(x * factor)
+        sodium = num("sodium_100g")
+        salt = num("salt_100g")
+        if sodium is not None:
+            v["sodium"] = rnd(sodium * 1e3)
+        elif salt is not None:
+            v["sodium"] = rnd(salt / 2.5 * 1e3)
+        if alcohol_g:
+            v["alcohol"] = rnd(alcohol_g)
+        liquid = bool(re.search(r"\d\s*(ml|cl|l|lt|litre|liter)\b", (p.get("quantity") or "").lower()))
+        food = {"id": f"o{code}", "n": name, "s": "ready", "u": "ml" if liquid else "g",
+                "src": "off", "bc": code, "v": v}
+        if liquid:
+            food["d"] = 1  # label values are per 100 ml; grams entered for drinks are taken as ml
+        brand = (p.get("brands") or looked_up.get("brand") or "").split(",")[0].strip()
+        if brand:
+            food["b"] = brand
+        seen.add(code)
+        # The same product often has several barcodes (pack sizes, reprints): keep one entry, all barcodes.
+        key = (name.casefold(), brand.casefold(), food["u"], tuple(sorted(v.items())))
+        if key in by_key:
+            by_key[key].setdefault("bx", []).append(code)
+            merged += 1
+            continue
+        by_key[key] = food
+        foods.append(food)
+
+    report.append(f"\n## Open Food Facts (Türkiye)\n\n{len(foods)} ürün alındı; "
+                  f"aynı ürünün {merged} ek barkodu mevcut kayıtlara eklendi.\n")
+    report.append("Reddedilenler:\n")
+    report.extend(f"- {k}: {n}" for k, n in sorted(rejected.items(), key=lambda kv: -kv[1]))
+    return foods
+
+
+def coverage(foods: list[dict], title: str, report: list[str]) -> None:
+    if not foods:
+        return
+    report.append(f"\n## Değer doluluğu: {title} ({len(foods)} kayıt)\n")
+    report.append("| besin öğesi | dolu % |\n|---|---|")
+    for key in NUTRIENT_KEYS:
+        pct = 100 * sum(key in f["v"] for f in foods) / len(foods)
+        report.append(f"| {key} | {pct:.0f} |")
+
+
+def main() -> None:
+    if SR is None:
+        sys.exit("SR Legacy not found: run python tools/fetch_usda.py first")
+    report = [f"# Besin veritabanı raporu ({datetime.date.today()})"]
+    usda = load_usda(report)
+    off = load_off(report)
+    coverage(usda, "USDA", report)
+    coverage(off, "Open Food Facts", report)
+    db = {
+        "version": datetime.date.today().isoformat(),
+        "sources": {
+            "usda": "USDA FoodData Central, SR Legacy (2018). ABD Tarım Bakanlığı, kamuya açık veri.",
+            "off": "Open Food Facts (Türkiye). Open Database License (ODbL), openfoodfacts.org.",
+        },
+        "nutrients": NUTRIENT_KEYS,
+        "foods": usda + off,
+    }
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(json.dumps(db, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    REPORT.parent.mkdir(parents=True, exist_ok=True)
+    REPORT.write_text("\n".join(report) + "\n", encoding="utf-8")
+    print(f"{len(usda)} USDA + {len(off)} OFF foods -> {OUT.relative_to(ROOT)} "
+          f"({OUT.stat().st_size / 1e6:.2f} MB); report: {REPORT.relative_to(ROOT)}")
+
+
+if __name__ == "__main__":
+    main()
