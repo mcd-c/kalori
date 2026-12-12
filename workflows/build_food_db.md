@@ -47,5 +47,9 @@ Türkiye'deki paketli ürünler (Open Food Facts), tümü 100 g / 100 ml başın
   enerjiyi yaklaşık korur.
 - **Boş değer ≠ sıfır**: kaynakta ölçülmemiş besin JSON'a yazılmaz; uygulama "veri yok" gösterir.
   SR Legacy'de biyotin ve iyot hiç yok, florür %14 dolu.
+- **Paket ve porsiyon**: OFF `quantity` ("90 g", "1,5 lt", "6 x 25 g") paket miktarına (`pk`),
+  `serving_size` ("1 porsiyon (30 g)") porsiyona (`sv`) çevrilir; çoklu pakette tek parça porsiyon sayılır.
+  Tam 100 g/ml'lik "porsiyon" çoğunlukla 100 g sütununun kopyası olduğu için alınmaz. Aralık 2026: 5.428
+  ürünün 2.760'ında paket, 1.531'inde porsiyon var.
 - OFF kayıtlarında enerji makrolarla (4P + 4K + 9Y + 2Lif + 7Alkol) %15 + 15 kcal'den fazla tutmazsa ürün
   reddedilir.

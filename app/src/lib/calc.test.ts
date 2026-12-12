@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { entryValues, eatenOptions, prepGroup, recipeFood, sum, toBaseAmount, weightStates, type Food } from './calc'
+import { entryValues, eatenOptions, measureToAmount, prepGroup, recipeFood, sum, toBaseAmount, weightStates, type Food } from './calc'
 
 const rawRice: Food = { id: 'u1', n: 'Pirinç, çiğ', s: 'raw', p: 'rice', u: 'g', d: 0.78, src: 'usda', v: { energy: 365, protein: 7.1 } }
 const cookedRice: Food = { id: 'u2', n: 'Pirinç, haşlanmış', s: 'cooked', p: 'rice', y: 2.8, u: 'g', src: 'usda', v: { energy: 130, protein: 2.7 } }
@@ -39,6 +39,20 @@ describe('entryValues', () => {
   it('refuses a conversion it cannot make', () => {
     expect(entryValues(rawRice, 100, 'g', 'cooked')).toBeNull()
     expect(entryValues({ ...cookedRice, d: undefined }, 100, 'ml', 'cooked')).toBeNull()
+  })
+})
+
+describe('packages and servings', () => {
+  const choc: Food = { id: 'o2', n: 'Çikolata', s: 'ready', u: 'g', pk: 90, sv: 30, src: 'off', v: { energy: 550 } }
+  it('turns a count of packages or servings into grams', () => {
+    expect(measureToAmount(choc, 'pk', 1)).toEqual({ amount: 90, unit: 'g' })
+    expect(measureToAmount(choc, 'sv', 2)).toEqual({ amount: 60, unit: 'g' })
+    expect(measureToAmount(choc, 'g', 45)).toEqual({ amount: 45, unit: 'g' })
+    expect(measureToAmount(milk, 'pk', 1)).toBeNull()
+    expect(entryValues(choc, 90, 'g', 'as')!.energy).toBeCloseTo(495)
+  })
+  it('keeps drinks in millilitres', () => {
+    expect(measureToAmount({ ...cola, pk: 330 }, 'pk', 1)).toEqual({ amount: 330, unit: 'ml' })
   })
 })
 

@@ -37,6 +37,7 @@
       <div class="sub ellipsis">
         {#if f.b}{f.b} · {/if}<span class="pill">{SRC[f.src]}</span>
         {#if f.s !== 'ready'}{STATE_LABEL[f.s]} ·{/if} 100 {f.u}: {fmt(f.v.energy)} kcal
+        {#if f.pk}{` · paket ${fmt(f.pk)} ${f.u}`}{/if}
       </div>
     </div>
   </button>

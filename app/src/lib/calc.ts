@@ -21,6 +21,10 @@ export interface Food {
   u: Unit
   /** Density in g/ml, when known. */
   d?: number
+  /** One package, in the food's own unit (g or ml). */
+  pk?: number
+  /** One serving or piece, in the food's own unit. */
+  sv?: number
   src: FoodSource
   v: Values
   note?: string
@@ -37,6 +41,20 @@ export interface RecipeIngredient {
   weightState: WeightState
   eatenAsId: string
   v: Values
+}
+
+/** How the amount was typed: grams, millilitres, packages or servings. */
+export type Measure = Unit | 'pk' | 'sv'
+
+export const MEASURE_LABEL: Record<Measure, string> = { g: 'g', ml: 'ml', pk: 'Paket', sv: 'Porsiyon' }
+
+/** Count of packages or servings → amount in the food's own unit; g and ml pass through. */
+export function measureToAmount(food: Food, measure: Measure, qty: number): { amount: number; unit: Unit } | null {
+  if (measure === 'pk' || measure === 'sv') {
+    const size = food[measure]
+    return size ? { amount: qty * size, unit: food.u } : null
+  }
+  return { amount: qty, unit: measure }
 }
 
 /** What the weight the user typed refers to. 'as' = the food as it is listed (no conversion). */

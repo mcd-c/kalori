@@ -188,6 +188,29 @@ def add_yields(foods: list[dict], report: list[str]) -> None:
             report.append(f"- {c['n']}: {c['y']}")
 
 
+AMOUNT_RE = re.compile(r"(?:(\d+)\s*[x×*]\s*)?(\d+(?:[.,]\d+)?)\s*(kg|gr|g|ml|cl|lt|l)(?:e|℮)?(?![a-zçğıöşü])")
+UNIT_FACTOR = {"kg": ("g", 1000), "gr": ("g", 1), "g": ("g", 1), "ml": ("ml", 1), "cl": ("ml", 10),
+               "lt": ("ml", 1000), "l": ("ml", 1000)}
+
+
+def parse_amount(text: str, base_unit: str, density: float | None) -> tuple[float, float | None] | None:
+    """'90 g' -> (90, None); '6 x 25 g' -> (150, 25); '1 portion (30 g)' -> (30, None).
+    The amount is converted to the food's own unit (g or ml); None when it cannot be."""
+    m = AMOUNT_RE.search(text.lower().replace("℮", ""))
+    if not m:
+        return None
+    count, value, unit = m.group(1), float(m.group(2).replace(",", ".")), m.group(3)
+    unit, factor = UNIT_FACTOR[unit]
+    value *= factor
+    if unit != base_unit:
+        if not density:
+            return None
+        value = value * density if unit == "ml" else value / density
+    if count:
+        return value * int(count), value
+    return value, None
+
+
 def load_off(report: list[str]) -> list[dict]:
     if not OFF.exists():
         report.append("\n## Open Food Facts\n\nAtlandı: .tmp/off/tr_products.jsonl yok (tools/fetch_off_tr.py).\n")
@@ -257,6 +280,17 @@ def load_off(report: list[str]) -> list[dict]:
                 "src": "off", "bc": code, "v": v}
         if liquid:
             food["d"] = 1  # label values are per 100 ml; grams entered for drinks are taken as ml
+        # Package and serving sizes, in the food's own unit, so a whole pack can be logged in one tap.
+        pack = parse_amount(p.get("quantity") or "", food["u"], food.get("d"))
+        piece = None
+        if pack and 5 <= pack[0] <= 10000:
+            food["pk"] = rnd(pack[0])
+            piece = pack[1]  # multipacks: one piece of "6 x 25 g"
+        serving = parse_amount(p.get("serving_size") or "", food["u"], food.get("d"))
+        # A "serving" of exactly 100 is usually the per-100 reference column, not a real portion.
+        sv = serving[0] if serving and serving[0] != 100 else piece
+        if sv and 5 <= sv <= 2000 and sv < food.get("pk", float("inf")):
+            food["sv"] = rnd(sv)
         brand = (p.get("brands") or looked_up.get("brand") or "").split(",")[0].strip()
         if brand:
             food["b"] = brand
@@ -272,6 +306,8 @@ def load_off(report: list[str]) -> list[dict]:
 
     report.append(f"\n## Open Food Facts (Türkiye)\n\n{len(foods)} ürün alındı; "
                   f"aynı ürünün {merged} ek barkodu mevcut kayıtlara eklendi.\n")
+    report.append(f"Paket miktarı olan: {sum('pk' in f for f in foods)} · "
+                  f"porsiyon miktarı olan: {sum('sv' in f for f in foods)}\n")
     report.append("Reddedilenler:\n")
     report.extend(f"- {k}: {n}" for k, n in sorted(rejected.items(), key=lambda kv: -kv[1]))
     return foods

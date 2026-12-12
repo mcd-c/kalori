@@ -29,6 +29,8 @@
   let foodState = $state<FoodState>(start.s)
   let yieldText = $state(start.y ? String(start.y) : '')
   let densityText = $state(start.d ? String(start.d) : '')
+  let packText = $state(start.pk ? String(start.pk) : '')
+  let servingText = $state(start.sv ? String(start.sv) : '')
   let vals = $state<Partial<Record<NutrientKey, number | undefined>>>({ ...start.v })
   let salt = $state<number | undefined>(start.v.sodium !== undefined ? +sodiumMgToSalt(start.v.sodium).toFixed(2) : undefined)
   let more = $state(false)
@@ -60,6 +62,8 @@
       b: brand.trim() || undefined, bc: bc.trim() || undefined,
       y: foodState !== 'ready' ? num(yieldText) : undefined,
       d: unit === 'ml' ? (num(densityText) ?? 1) : num(densityText),
+      pk: num(packText),
+      sv: num(servingText),
     }
     await saveFood(f)
     closeSheet(closeCount)
@@ -102,6 +106,17 @@
     <span>Yoğunluk g/ml (isteğe bağlı; gram ve ml arasında çevirmek için)</span>
     <input type="text" inputmode="decimal" bind:value={densityText} placeholder={unit === 'ml' ? '1 (su gibi)' : 'ör. süt 1,03 · yağ 0,92'} />
   </label>
+
+  <div class="grid2">
+    <label class="field">
+      <span>1 paket ({unit}, isteğe bağlı)</span>
+      <input type="text" inputmode="decimal" bind:value={packText} placeholder="ör. 90" />
+    </label>
+    <label class="field">
+      <span>1 porsiyon / adet ({unit}, isteğe bağlı)</span>
+      <input type="text" inputmode="decimal" bind:value={servingText} placeholder="ör. 30" />
+    </label>
+  </div>
 
   <h2>100 {unit} için besin değerleri</h2>
   <div class="card">

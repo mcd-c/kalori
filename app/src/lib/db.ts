@@ -13,6 +13,9 @@ export interface Entry {
   amount: number
   unit: Unit
   weightState: WeightState
+  /** Set when logged as packages or servings; amount then holds the grams/ml they came to. */
+  measure?: 'pk' | 'sv'
+  count?: number
   detail?: string
   v: Values
 }

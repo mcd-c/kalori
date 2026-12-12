@@ -4,8 +4,8 @@
   import FoodForm from './FoodForm.svelte'
   import RecipeForm from './RecipeForm.svelte'
   import {
-    STATE_LABEL, WEIGHT_LABEL, canUseUnit, eatenOptions, entryValues, prepGroup, weightStates,
-    type Food, type RecipeIngredient, type Unit, type WeightState,
+    MEASURE_LABEL, STATE_LABEL, WEIGHT_LABEL, canUseUnit, eatenOptions, entryValues, measureToAmount, prepGroup,
+    weightStates, type Food, type Measure, type RecipeIngredient, type WeightState,
   } from '../lib/calc'
   import type { Entry } from '../lib/db'
   import { fmt } from '../lib/nutrients'
@@ -25,10 +25,18 @@
   const group = $derived(prepGroup(food, foods.all))
   const states = $derived(weightStates(food, group))
 
+  /** Packaged foods open on "1 package" when the pack is a single-sitting size, else on a serving. */
+  function startMeasure(): { measure: Measure; qty: number } {
+    if (entry?.measure && food[entry.measure]) return { measure: entry.measure, qty: entry.count ?? 1 }
+    if (entry) return { measure: entry.unit, qty: entry.amount }
+    if (food.pk && food.pk <= 350) return { measure: 'pk', qty: 1 }
+    if (food.sv) return { measure: 'sv', qty: 1 }
+    return { measure: food.u, qty: food.u === 'ml' ? 200 : 100 }
+  }
   // svelte-ignore state_referenced_locally
-  let amount = $state<number | undefined>(entry?.amount ?? (food.u === 'ml' ? 200 : 100))
-  // svelte-ignore state_referenced_locally
-  let unit = $state<Unit>(entry?.unit ?? food.u)
+  const start = startMeasure()
+  let measure = $state<Measure>(start.measure)
+  let qty = $state<number | undefined>(start.qty)
   // svelte-ignore state_referenced_locally
   let weightState = $state<WeightState>(entry?.weightState ?? (food.s === 'ready' ? 'as' : food.s))
   // svelte-ignore state_referenced_locally
@@ -41,8 +49,23 @@
 
   const options = $derived(weightState === 'as' ? [food] : eatenOptions(group, weightState))
   const eatenAs = $derived(options.find((o) => o.id === eatenAsId) ?? options[0])
-  const values = $derived(eatenAs && amount && amount > 0 ? entryValues(eatenAs, amount, unit, weightState) : null)
+  const resolved = $derived(qty && qty > 0 ? measureToAmount(food, measure, qty) : null)
+  const amount = $derived(resolved?.amount)
+  const unit = $derived(resolved?.unit ?? food.u)
+  const values = $derived(eatenAs && amount ? entryValues(eatenAs, amount, unit, weightState) : null)
   const unitOk = $derived(eatenAs ? canUseUnit(eatenAs, unit) : true)
+  const measures = $derived(
+    (['g', 'ml', 'pk', 'sv'] as Measure[]).filter((m) => (m === 'pk' || m === 'sv' ? !!food[m] : canUseUnit(food, m))),
+  )
+
+  function setMeasure(m: Measure) {
+    if (m === measure) return
+    const fromCount = measure === 'pk' || measure === 'sv'
+    if (m === 'pk' || m === 'sv') qty = 1
+    // Leaving packages for grams shows what the packages came to; g ↔ ml keeps the number typed.
+    else if (fromCount) qty = m === unit && amount ? Math.round(amount) : m === 'ml' ? 200 : 100
+    measure = m
+  }
 
   function optionLabel(o: Food): string {
     if (weightState === 'raw' && o.s === 'raw') return 'Çiğ yenecek'
@@ -50,7 +73,11 @@
   }
 
   function detail(): string {
-    const parts = [`${fmt(amount)} ${unit}`]
+    const parts = [
+      measure === 'pk' || measure === 'sv'
+        ? `${fmt(qty)} ${measure === 'pk' ? 'paket' : 'porsiyon'} (${fmt(amount)} ${unit})`
+        : `${fmt(amount)} ${unit}`,
+    ]
     if (weightState === 'raw' && eatenAs.s === 'cooked') parts.push(`çiğ ağırlık → ${eatenAs.n.toLocaleLowerCase('tr-TR')}`)
     else if (weightState === 'cooked' && eatenAs.s === 'raw') parts.push('pişmiş ağırlık')
     else if (weightState !== 'as') parts.push(`${STATE_LABEL[weightState]} ağırlık`)
@@ -62,6 +89,8 @@
     const base = {
       foodId: food.id, eatenAsId: eatenAs.id, name: eatenAs.id === food.id ? food.n : eatenAs.n,
       amount, unit, weightState, detail: detail(), v: values,
+      measure: measure === 'pk' || measure === 'sv' ? measure : undefined,
+      count: measure === 'pk' || measure === 'sv' ? qty : undefined,
     }
     if (onPick) {
       onPick({ foodId: food.id, eatenAsId: eatenAs.id, name: base.name, amount, unit, weightState, v: values })
@@ -89,7 +118,7 @@
   <div class="card">
     <div class="name">{food.n}</div>
     <div class="small muted">
-      {#if food.b}{food.b} · {/if}{STATE_LABEL[food.s]} · 100 {food.u}: {fmt(food.v.energy)} kcal
+      {#if food.b}{`${food.b} · `}{/if}{STATE_LABEL[food.s]} · 100 {food.u}: {fmt(food.v.energy)} kcal
       {#if food.src === 'custom' || food.src === 'recipe'}
         · <button class="link inline" onclick={edit}>Düzenle</button>
       {/if}
@@ -98,13 +127,22 @@
   </div>
 
   <div class="card">
-    <div class="amount">
-      <input type="number" inputmode="decimal" min="0" step="any" bind:value={amount} aria-label="Miktar" />
+    <input class="qty" type="number" inputmode="decimal" min="0" step="any" bind:value={qty} aria-label="Miktar" />
+    {#if measures.length > 1}
       <div class="seg units">
-        <button class:on={unit === 'g'} disabled={!canUseUnit(food, 'g')} onclick={() => (unit = 'g')}>g</button>
-        <button class:on={unit === 'ml'} disabled={!canUseUnit(food, 'ml')} onclick={() => (unit = 'ml')}>ml</button>
+        {#each measures as m (m)}
+          <button class:on={measure === m} onclick={() => setMeasure(m)}>{MEASURE_LABEL[m]}</button>
+        {/each}
       </div>
-    </div>
+    {:else}
+      <div class="small muted label">{MEASURE_LABEL[measures[0] ?? food.u]}</div>
+    {/if}
+    {#if food.pk || food.sv}
+      <div class="small muted sizes">
+        {#if food.pk}1 paket = {fmt(food.pk)} {food.u}{/if}{#if food.pk && food.sv}{' · '}{/if}{#if food.sv}1 porsiyon = {fmt(food.sv)} {food.u}{/if}
+        {#if (measure === 'pk' || measure === 'sv') && amount}{` → toplam ${fmt(amount)} ${unit}`}{/if}
+      </div>
+    {/if}
     {#if !unitOk}<div class="note warn">Bu besinin yoğunluğu bilinmiyor; {unit} ile girilemez.</div>{/if}
 
     {#if states.length > 1}
@@ -162,18 +200,15 @@
   .inline {
     padding: 0;
   }
-  .amount {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-  }
-  .amount input {
+  .qty {
     font-size: 24px;
     font-weight: 600;
-    flex: 1;
   }
   .units {
-    width: 120px;
+    margin-top: 10px;
+  }
+  .sizes {
+    margin: 8px 2px 0;
   }
   .label {
     margin: 14px 2px 6px;
