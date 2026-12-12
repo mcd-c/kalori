@@ -35,7 +35,13 @@ class FoodStore {
   async refreshCustom() {
     const custom = await db.foods.toArray()
     this.all = [...custom, ...this.#builtin]
-    this.byId = new Map(this.all.map((f) => [f.id, f]))
+    const byId = new Map(this.all.map((f) => [f.id, f]))
+    // Duplicate products were merged into one entry: their old ids still lead to it,
+    // so diary entries and recents saved before the merge keep their food.
+    for (const f of this.#builtin) {
+      for (const code of f.bx ?? []) if (!byId.has(`o${code}`)) byId.set(`o${code}`, f)
+    }
+    this.byId = byId
     this.index = buildIndex(this.all)
   }
 
@@ -111,8 +117,9 @@ class Recents {
     const count = new Map<string, number>()
     const last = new Map<string, number>()
     for (const e of recent) {
-      count.set(e.foodId, (count.get(e.foodId) ?? 0) + 1)
-      last.set(e.foodId, Math.max(last.get(e.foodId) ?? 0, e.ts))
+      const id = foods.byId.get(e.foodId)?.id ?? e.foodId
+      count.set(id, (count.get(id) ?? 0) + 1)
+      last.set(id, Math.max(last.get(id) ?? 0, e.ts))
     }
     const week = Date.now() - 7 * 86_400_000
     const boost = new Map<string, number>()

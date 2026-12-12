@@ -51,5 +51,15 @@ Türkiye'deki paketli ürünler (Open Food Facts), tümü 100 g / 100 ml başın
   `serving_size` ("1 porsiyon (30 g)") porsiyona (`sv`) çevrilir; çoklu pakette tek parça porsiyon sayılır.
   Tam 100 g/ml'lik "porsiyon" çoğunlukla 100 g sütununun kopyası olduğu için alınmaz. Aralık 2026: 5.428
   ürünün 2.760'ında paket, 1.531'inde porsiyon var.
+- **Tekrarlanan ürünler** (`tools/dedupe.py`, testleri `python -m unittest discover -s tools`): aynı
+  ürün farklı barkodlarla, yeniden basımlarla ya da birkaç gönüllü tarafından tekrar tekrar girilmiş.
+  Ad (marka ve paket boyutu çıkarılmış) ve ortak marka aynıysa tek gruptur. Grup içinde sırasıyla:
+  porsiyon değerinin 100 g diye girildiği kopyalar atılır → değerler tutuyorsa en güvenilir kayıt alınır
+  → çoğunluk tutuyorsa çoğunluk → enerjiler %25'ten fazla farklıysa ayrı ürün (normal/light gibi) kalır →
+  bir kayıt güvenilirlikte belirgin öndeyse o → yoksa ortalama (uygulamada not gösterilir). Güvenilirlik:
+  OFF bütünlük oranı, besin tablosu fotoğrafı, okutma sayısı, son düzenleme tarihi, veri kalitesi hataları.
+  İkinci aşama yalnızca kategori kelimesiyle ("Tutku" / "Tutku bisküvi") ya da eksik markayla ayrışan
+  ürünleri, değerleri tutuyorsa birleştirir. Birleşen tüm barkodlar `bx`'te tutulur; uygulama eski
+  kimlikleri birleşen ürüne yönlendirir. Aralık 2026: 5.463 geçerli kayıt → 5.117 ürün.
 - OFF kayıtlarında enerji makrolarla (4P + 4K + 9Y + 2Lif + 7Alkol) %15 + 15 kcal'den fazla tutmazsa ürün
   reddedilir.

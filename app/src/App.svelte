@@ -11,7 +11,8 @@
 
   $effect(() => {
     ;(async () => {
-      await Promise.all([foods.load(), settings.load(), recents.refresh()])
+      await Promise.all([foods.load(), settings.load()])
+      await recents.refresh()
       if (!settings.profile) openSheet(ProfileForm, {})
       // Ask the browser not to evict the diary when storage runs low.
       void navigator.storage?.persist?.()

@@ -22,6 +22,9 @@ URL = "https://static.openfoodfacts.org/data/en.openfoodfacts.org.products.csv.g
 
 KEEP = [
     "code", "product_name", "brands", "quantity", "serving_size", "countries_tags",
+    # Reliability signals used to pick between duplicate entries of one product.
+    "completeness", "last_modified_t", "unique_scans_n", "states_tags", "data_quality_errors_tags",
+    "image_nutrition_url",
     "energy-kcal_100g", "energy_100g", "fat_100g", "saturated-fat_100g", "trans-fat_100g",
     "monounsaturated-fat_100g", "polyunsaturated-fat_100g", "omega-3-fat_100g", "omega-6-fat_100g",
     "cholesterol_100g", "carbohydrates_100g", "sugars_100g", "fiber_100g", "proteins_100g",

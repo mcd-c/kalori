@@ -17,6 +17,9 @@ import pathlib
 import re
 import statistics
 import sys
+from collections import Counter
+
+import dedupe
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SR = next((ROOT / ".tmp" / "usda" / "sr_legacy").glob("FoodData_Central_sr_legacy_food_csv_*"), None)
@@ -217,9 +220,7 @@ def load_off(report: list[str]) -> list[dict]:
         return []
     # Names the export leaves empty, looked up by barcode (tools/fetch_off_names.py).
     names = json.loads(OFF_NAMES.read_text(encoding="utf-8")) if OFF_NAMES.exists() else {}
-    foods, rejected, seen = [], {}, set()
-    by_key: dict[tuple, dict] = {}
-    merged = 0
+    cands, rejected, seen = [], {}, set()
 
     def reject(reason: str) -> None:
         rejected[reason] = rejected.get(reason, 0) + 1
@@ -291,25 +292,35 @@ def load_off(report: list[str]) -> list[dict]:
         sv = serving[0] if serving and serving[0] != 100 else piece
         if sv and 5 <= sv <= 2000 and sv < food.get("pk", float("inf")):
             food["sv"] = rnd(sv)
-        brand = (p.get("brands") or looked_up.get("brand") or "").split(",")[0].strip()
+        all_brands = p.get("brands") or looked_up.get("brand") or ""
+        brand = all_brands.split(",")[0].strip()
         if brand:
             food["b"] = brand
         seen.add(code)
-        # The same product often has several barcodes (pack sizes, reprints): keep one entry, all barcodes.
-        key = (name.casefold(), brand.casefold(), food["u"], tuple(sorted(v.items())))
-        if key in by_key:
-            by_key[key].setdefault("bx", []).append(code)
-            merged += 1
-            continue
-        by_key[key] = food
-        foods.append(food)
+        brands = dedupe.brand_set(all_brands)
+        cands.append({"food": food, "brands": brands, "key": dedupe.name_key(name, brands),
+                      "score": dedupe.reliability(p, v)})
 
-    report.append(f"\n## Open Food Facts (Türkiye)\n\n{len(foods)} ürün alındı; "
-                  f"aynı ürünün {merged} ek barkodu mevcut kayıtlara eklendi.\n")
+    # One product, many entries (pack sizes, reprints, several volunteers): merge them (tools/dedupe.py).
+    foods, merged = dedupe.merge_duplicates(cands, rnd)
+    methods = Counter(m for m, _, _ in merged)
+    report.append(f"\n## Open Food Facts (Türkiye)\n\n{len(cands)} geçerli kayıt → {len(foods)} ürün. "
+                  f"Birleştirmeler: {methods['agree']} tutarlı, {methods['majority']} çoğunluk, "
+                  f"{methods['copy']} porsiyon kopyası atıldı, {methods['picked']} en güvenilir seçildi, "
+                  f"{methods['averaged']} ortalama alındı, {methods['joined']} ad farkına rağmen değerleri tutan ürün birleşti; "
+                  f"{methods['split']} ürün farklı varyant olarak ayrı kaldı.\n")
     report.append(f"Paket miktarı olan: {sum('pk' in f for f in foods)} · "
                   f"porsiyon miktarı olan: {sum('sv' in f for f in foods)}\n")
     report.append("Reddedilenler:\n")
     report.extend(f"- {k}: {n}" for k, n in sorted(rejected.items(), key=lambda kv: -kv[1]))
+    report.append("\n### Birleştirilen gruplar (seçilen ve ortalaması alınanlar önce)\n")
+    report.append("Her grupta: sonuç, ardından kayıtlar (güvenilirlik puanı · enerji/protein/karbonhidrat/yağ).\n")
+    order = {"averaged": 0, "picked": 1, "split": 2, "joined": 3, "copy": 4, "majority": 5, "agree": 6}
+    for method, members, food in sorted(merged, key=lambda m: (order[m[0]], m[2]["n"])):
+        core = lambda v: "/".join(f"{v[k]:g}" for k in dedupe.CORE)  # noqa: E731
+        report.append(f"- **{food['n']}** [{food.get('b', '')}] {method}: {core(food['v'])}")
+        for c in sorted(members, key=lambda c: -c["score"]):
+            report.append(f"  - {c['food']['n']} · {c['score']:.1f} · {core(c['food']['v'])}")
     return foods
 
 
