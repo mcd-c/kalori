@@ -161,8 +161,11 @@ export async function deleteEntry(id: number) {
 }
 
 export async function addWater(date: string, deltaMl: number) {
-  const row = await db.water.get(date)
-  await db.water.put({ date, ml: Math.max(0, (row?.ml ?? 0) + deltaMl) })
+  // One transaction per tap: quick repeated taps queue up instead of overwriting each other.
+  await db.transaction('rw', db.water, async () => {
+    const row = await db.water.get(date)
+    await db.water.put({ date, ml: Math.max(0, (row?.ml ?? 0) + deltaMl) })
+  })
   changed()
 }
 
