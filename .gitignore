@@ -5,3 +5,4 @@ dev-dist/
 app/public/tesseract/
 *.local
 .env
+__pycache__/
