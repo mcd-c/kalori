@@ -124,6 +124,12 @@
       {/if}
     </div>
     {#if food.note}<div class="note">{food.note}</div>{/if}
+    {#if food.rc}
+      <details class="small muted rc">
+        <summary>Hesaplamada kullanılan tarif</summary>
+        <p>{food.rc}</p>
+      </details>
+    {/if}
   </div>
 
   <div class="card">
@@ -199,6 +205,13 @@
   }
   .inline {
     padding: 0;
+  }
+  .rc summary {
+    color: var(--accent);
+    padding: 4px 0;
+  }
+  .rc p {
+    margin: 4px 0 0;
   }
   .qty {
     font-size: 24px;

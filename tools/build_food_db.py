@@ -20,12 +20,14 @@ import sys
 from collections import Counter
 
 import dedupe
+import dishes
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SR = next((ROOT / ".tmp" / "usda" / "sr_legacy").glob("FoodData_Central_sr_legacy_food_csv_*"), None)
 CURATED = ROOT / "tools" / "data" / "usda_curated.psv"
 OFF = ROOT / ".tmp" / "off" / "tr_products.jsonl"
 OFF_NAMES = ROOT / ".tmp" / "off" / "names.json"
+DISHES = ROOT / "tools" / "data" / "turkish_dishes.txt"
 OUT = ROOT / "app" / "public" / "data" / "foods.json"
 REPORT = ROOT / ".tmp" / "food_db_report.md"
 
@@ -89,7 +91,24 @@ def read_csv(name: str):
         yield from csv.DictReader(f)
 
 
-def load_usda(report: list[str]) -> list[dict]:
+def to_values(a: dict[str, float]) -> dict:
+    """SR Legacy amounts by nutrient number -> app nutrient keys."""
+    v = {}
+    for key, nbrs in SR_NUTRIENTS.items():
+        for n in nbrs:
+            if n in a:
+                v[key] = rnd(a[n])
+                break
+    for key, (first, rest) in (("omega3", OMEGA3), ("omega6", OMEGA6)):
+        base = next((a[n] for n in first if n in a), None)
+        if base is not None:
+            v[key] = rnd(base + sum(a.get(n, 0) for n in rest))
+    return v
+
+
+def load_usda(report: list[str], extra_ids: set[str] = frozenset()) -> tuple[list[dict], dict[str, dict], dict[str, str]]:
+    """Curated foods, plus nutrient values and names for every id asked for (recipes need some
+    SR Legacy foods that are not offered on their own, like phyllo dough)."""
     rows = []
     for line in CURATED.read_text(encoding="utf-8").splitlines():
         if not line.strip() or line.startswith("#") or line.startswith("fdc_id|"):
@@ -101,9 +120,10 @@ def load_usda(report: list[str]) -> list[dict]:
                          aliases=[a.strip() for a in aliases.split(",") if a.strip()],
                          yield_override=float(yld) if yld.strip() else None,
                          enriched=note.strip() == "z"))
-    ids = {r["fdc"] for r in rows}
-    dupes = {i for i in ids if sum(r["fdc"] == i for r in rows) > 1}
+    curated_ids = {r["fdc"] for r in rows}
+    dupes = {i for i in curated_ids if sum(r["fdc"] == i for r in rows) > 1}
     assert not dupes, f"duplicate fdc ids: {dupes}"
+    ids = curated_ids | set(extra_ids)
 
     nbr_by_id = {n["id"]: n["nutrient_nbr"] for n in read_csv("nutrient.csv")}
     desc = {f["fdc_id"]: f["description"] for f in read_csv("food.csv") if f["fdc_id"] in ids}
@@ -123,19 +143,12 @@ def load_usda(report: list[str]) -> list[dict]:
                 ml = float(p["amount"]) * ML_PER_UNIT[m.group(1)]
                 densities.setdefault(p["fdc_id"], []).append(float(p["gram_weight"]) / ml)
 
+    values = {i: to_values(amounts[i]) for i in ids}
+    names = {r["fdc"]: r["name"] for r in rows}
+    names.update({i: desc[i] for i in ids - curated_ids})
     foods = []
     for r in rows:
-        a = amounts[r["fdc"]]
-        v = {}
-        for key, nbrs in SR_NUTRIENTS.items():
-            for n in nbrs:
-                if n in a:
-                    v[key] = rnd(a[n])
-                    break
-        for key, (first, rest) in (("omega3", OMEGA3), ("omega6", OMEGA6)):
-            base = next((a[n] for n in first if n in a), None)
-            if base is not None:
-                v[key] = rnd(base + sum(a.get(n, 0) for n in rest))
+        v = dict(values[r["fdc"]])
         food = {"id": f"u{r['fdc']}", "n": r["name"], "s": r["state"], "u": "g", "src": "usda", "v": v}
         if r["aliases"]:
             food["a"] = r["aliases"]
@@ -155,7 +168,7 @@ def load_usda(report: list[str]) -> list[dict]:
     report.extend(f"| {f['n']} | {f['_desc']} |" for f in foods)
     for f in foods:
         del f["_desc"], f["_yield_override"]
-    return foods
+    return foods, values, names
 
 
 def fat_free_dry_matter(v: dict) -> float | None:
@@ -338,7 +351,12 @@ def main() -> None:
     if SR is None:
         sys.exit("SR Legacy not found: run python tools/fetch_usda.py first")
     report = [f"# Besin veritabanı raporu ({datetime.date.today()})"]
-    usda = load_usda(report)
+    keys, recipes = dishes.parse(DISHES)
+    name_to_fdc = {line.split("|")[1].strip(): line.split("|")[0].strip()
+                   for line in CURATED.read_text(encoding="utf-8").splitlines()
+                   if line.strip() and not line.startswith(("#", "fdc_id|"))}
+    usda, values, names = load_usda(report, dishes.fdc_ids(keys, name_to_fdc))
+    ready = dishes.build(keys, recipes, name_to_fdc, values, names, rnd, report)
     off = load_off(report)
     coverage(usda, "USDA", report)
     coverage(off, "Open Food Facts", report)
@@ -347,15 +365,16 @@ def main() -> None:
         "sources": {
             "usda": "USDA FoodData Central, SR Legacy (2018). ABD Tarım Bakanlığı, kamuya açık veri.",
             "off": "Open Food Facts (Türkiye). Open Database License (ODbL), openfoodfacts.org.",
+            "dish": "Standart ev tariflerinden USDA malzeme değerleriyle hesaplanan Türk yemekleri.",
         },
         "nutrients": NUTRIENT_KEYS,
-        "foods": usda + off,
+        "foods": usda + ready + off,
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(db, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     REPORT.parent.mkdir(parents=True, exist_ok=True)
     REPORT.write_text("\n".join(report) + "\n", encoding="utf-8")
-    print(f"{len(usda)} USDA + {len(off)} OFF foods -> {OUT.relative_to(ROOT)} "
+    print(f"{len(usda)} USDA + {len(ready)} dishes + {len(off)} OFF foods -> {OUT.relative_to(ROOT)} "
           f"({OUT.stat().st_size / 1e6:.2f} MB); report: {REPORT.relative_to(ROOT)}")
 
 

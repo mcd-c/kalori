@@ -40,6 +40,22 @@ describe('search', () => {
     expect(search(idx, 'yogurt').map((f) => f.id)).toEqual(['u3', 'u2'])
   })
 
+  it('puts an exact alias match before a longer name that merely starts with the word', () => {
+    const idx2 = buildIndex([
+      { id: 'o9', n: 'Pilavlık Bulgur', b: 'Göze', s: 'ready', u: 'g', src: 'off', v: {} },
+      { id: 'y1', n: 'Pirinç pilavı', a: ['pilav'], s: 'ready', u: 'g', src: 'dish', v: {} },
+    ])
+    expect(search(idx2, 'pilav')[0].id).toBe('y1')
+  })
+
+  it('ranks a whole-word match above a word that only starts the same', () => {
+    const idx3 = buildIndex([
+      { id: 'y2', n: 'Sütlaç', a: ['tatlı'], s: 'ready', u: 'g', src: 'dish', v: {} },
+      { id: 'u9', n: 'Süt, yağsız', s: 'ready', u: 'g', src: 'usda', v: {} },
+    ])
+    expect(search(idx3, 'süt')[0].id).toBe('u9')
+  })
+
   it('matches aliases, brands and barcodes', () => {
     expect(search(idx, 'greek').map((f) => f.id)).toEqual(['u2'])
     expect(search(idx, 'ulker gof')[0].id).toBe('o1')

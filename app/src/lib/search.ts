@@ -17,14 +17,16 @@ export interface IndexedFood {
   food: Food
   name: string
   tokens: string[]
+  aliases: string[]
 }
 
 export function buildIndex(foods: Food[]): IndexedFood[] {
   return foods.map((food) => {
     const name = norm(food.n)
-    const extra = [...(food.a ?? []), food.b ?? ''].map(norm).join(' ')
+    const aliases = (food.a ?? []).map(norm)
+    const extra = [...aliases, norm(food.b ?? '')].join(' ')
     const tokens = Array.from(new Set(`${name} ${extra}`.split(' ').filter(Boolean)))
-    return { food, name, tokens }
+    return { food, name, tokens, aliases }
   })
 }
 
@@ -61,9 +63,14 @@ export function search(index: IndexedFood[], query: string, opts: SearchOptions 
       score += best
     }
     if (!ok) continue
-    if (x.name.startsWith(q)) score += 20
+    // Whole-word starts beat partial ones: "süt" ranks "Süt, yağsız" above "Sütlaç",
+    // and an exact alias ("pilav") above a longer word that merely starts the same ("Pilavlık bulgur").
+    if (x.name === q || x.name.startsWith(q + ' ')) score += 22
+    else if (x.aliases.includes(q)) score += 18
+    else if (x.name.startsWith(q)) score += 12
     else if (x.name.split(' ')[0].startsWith(words[0])) score += 8
     if (x.food.src === 'custom' || x.food.src === 'recipe') score += 6
+    else if (x.food.src === 'dish') score += 3
     else if (x.food.src === 'usda') score += 1
     score += opts.boost?.get(x.food.id) ?? 0
     score -= x.name.length / 40

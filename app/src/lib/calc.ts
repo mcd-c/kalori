@@ -2,7 +2,8 @@ import { NUTRIENT_KEYS, type NutrientKey, type Values } from './nutrients'
 
 export type FoodState = 'raw' | 'cooked' | 'ready'
 export type Unit = 'g' | 'ml'
-export type FoodSource = 'usda' | 'off' | 'custom' | 'recipe'
+/** usda: basic foods, off: packaged products, dish: Turkish dishes computed from standard recipes. */
+export type FoodSource = 'usda' | 'off' | 'dish' | 'custom' | 'recipe'
 
 /** A food as stored in foods.json, or added by the user. Values are per 100 g (or 100 ml when u = 'ml'). */
 export interface Food {
@@ -28,6 +29,8 @@ export interface Food {
   src: FoodSource
   v: Values
   note?: string
+  /** Dish only: the standard recipe its values were computed from. */
+  rc?: string
   ingredients?: RecipeIngredient[]
   /** Recipe only: weight of the whole cooked dish, grams. */
   totalWeight?: number

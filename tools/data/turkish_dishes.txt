@@ -1,0 +1,548 @@
+# Hazır Türk yemekleri: ortalama ev tarifleri (bir tencere / tepsi), malzemeler çiğ ağırlıkla.
+# tools/dishes.py bu dosyayı okuyup her yemeğin 100 g pişmiş değerini malzemelerden hesaplar.
+#
+# Kısaltma satırı:   @anahtar = usda_curated.psv'deki ad   ya da   @anahtar = fdc:<SR Legacy id>
+# Yemek başlığı:     == Ad | yöntem | kayıp % | porsiyon g | arama eş anlamlıları | (isteğe bağlı) içecek
+#   yöntem: haşlama, fırın, kızartma, ızgara, çiğ  (vitamin kaybı bu yönteme göre uygulanır)
+#   kayıp %: buharlaşma ve süzülme ile kaybolan ağırlık, tüm malzemelerin (su dahil) toplamı üzerinden;
+#            haşlanan hamurun su çekmesi gibi kazanç eksi yazılır
+# Malzeme satırları: "anahtar gram" virgülle; "su" eklenen sudur; "=Yemek adı gram" daha önce
+# tanımlanmış pişmiş bir yemeği malzeme olarak kullanır (İskender'de döner gibi).
+# Kaşar yerine besin değerleri çok yakın olan provolone, biber salçası yerine domates salçası,
+# kadayıf ve hazır yufka yerine phyllo hamuru, pekmez yerine melas kullanıldı.
+
+@sut = Süt, tam yağlı (%3,25)
+@yogurt = Yoğurt, tam yağlı
+@suzme = Süzme yoğurt, tam yağlı
+@beyazpeynir = Feta peyniri
+@kasar = Provolone peyniri
+@mozzarella = Mozzarella peyniri
+@tereyag = Tereyağı, tuzsuz
+@krema = Krema, yüksek yağlı
+@yumurta = Yumurta, çiğ
+@sarisi = Yumurta sarısı, çiğ
+@zeytinyag = Zeytinyağı
+@ayciceg = Ayçiçek yağı
+@un = Buğday unu, beyaz
+@pirinc = Pirinç, orta taneli, çiğ
+@bulgur = Bulgur, çiğ
+@makarna = Makarna, kuru
+@irmik = İrmik
+@nisasta = Mısır nişastası
+@pirincunu = Pirinç unu
+@misirunu = Mısır unu
+@galeta = Galeta unu
+@yufka = fdc:172791
+@pide = Pita ekmeği, beyaz
+@lavas = Tortilla (buğday unu)
+@bugday = fdc:169721
+@maya = Kuru maya
+@kabartma = Kabartma tozu
+@kmercimek = Kırmızı mercimek, çiğ
+@ymercimek = Yeşil mercimek, çiğ
+@nohut = Nohut, çiğ
+@kfasulye = Kuru fasulye, çiğ
+@kfasulye_p = Kuru fasulye, haşlanmış
+@barbunya = Barbunya, çiğ
+@bakla = Kuru bakla, çiğ
+@kiyma = Dana kıyma (%20 yağ), çiğ
+@kiyma15 = Dana kıyma (%15 yağ), çiğ
+@kuzukiyma = Kuzu kıyma, çiğ
+@kusbasi = Dana kol (yağsız), çiğ
+@kuzukusbasi = Kuzu kuşbaşı, çiğ
+@tavukgogus = Tavuk göğsü, derisiz, çiğ
+@tavukbut = Tavuk üst but, derisiz, çiğ
+@tavukciger = Tavuk ciğeri, çiğ
+@iskembe = İşkembe, çiğ
+@ciger = Dana ciğeri, çiğ
+@hamsi = Hamsi, çiğ
+@midye = Midye, çiğ
+@karides = Karides, çiğ
+@sogan = Soğan, çiğ
+@tazesogan = Taze soğan
+@sarimsak = Sarımsak
+@domates = Domates, çiğ
+@salca = Domates salçası
+@biber = Yeşil biber (dolmalık), çiğ
+@sivri = Sivri biber (acı), çiğ
+@kapya = Kırmızı biber (kapya), çiğ
+@patlican = Patlıcan, çiğ
+@kabak = Kabak, çiğ
+@balkabagi = Bal kabağı, çiğ
+@patates = Patates, kabuklu, çiğ
+@patates_p = Patates, soyulup haşlanmış
+@havuc = Havuç, çiğ
+@havuc_p = Havuç, haşlanmış
+@bezelye = Bezelye, çiğ
+@bezelye_p = Bezelye, haşlanmış
+@tfasulye = Taze fasulye, çiğ
+@bamya = Bamya, çiğ
+@pirasa = Pırasa, çiğ
+@ispanak = Ispanak, çiğ
+@lahana = Beyaz lahana, çiğ
+@karnabahar = Karnabahar, çiğ
+@enginar = Enginar, çiğ
+@kereviz = Kereviz (kök), çiğ
+@semizotu = Semizotu, çiğ
+@mantar = Mantar (kültür), çiğ
+@yaprak = Asma yaprağı (salamura)
+@maydanoz = Maydanoz, taze
+@dereotu = Dereotu, taze
+@tazenane = Nane, taze
+@salatalik = Salatalık, kabuklu
+@marul = Marul (romaine)
+@roka = Roka
+@tursu = Salatalık turşusu (ekşi)
+@limon = Limon suyu, taze
+@portakalsuyu = Portakal suyu, taze sıkılmış
+@narsuyu = Nar suyu
+@sirke = Üzüm sirkesi (kırmızı)
+@mayonez = Mayonez
+@tuz = Tuz
+@karabiber = Karabiber
+@pulbiber = Acı kırmızı toz biber (cayenne)
+@kimyon = Kimyon
+@nane = Nane, kuru
+@kekik = Kekik, kuru
+@tarcin = Tarçın
+@yenibahar = Yenibahar
+@vanilya = Vanilya özütü
+@ceviz = Ceviz içi
+@fistik = Antep fıstığı, çiğ
+@findik = Fındık, çiğ
+@badem = Badem, çiğ
+@camfistigi = Çam fıstığı
+@kusuzumu = Kuş üzümü
+@kuruuzum = Kuru üzüm, siyah
+@kayisi = Kuru kayısı
+@incir = Kuru incir
+@hindistan = Hindistan cevizi, rendelenmiş (kuru)
+@seker = Toz şeker
+@pekmez = fdc:168820
+@susam = Susam
+@tahin = Tahin
+@kakao = Kakao tozu, şekersiz
+@bitter = Bitter çikolata (%45-59)
+
+# --- Çorbalar ---
+== Mercimek çorbası | haşlama | 12 | 250 | çorba, kırmızı mercimek çorbası
+kmercimek 250, sogan 120, havuc 80, patates 120, tereyag 25, ayciceg 25, salca 15, un 10, tuz 15,
+karabiber 1, kimyon 2, pulbiber 2, su 2200
+
+== Ezogelin çorbası | haşlama | 12 | 250 | çorba
+kmercimek 200, bulgur 50, pirinc 40, sogan 120, tereyag 30, ayciceg 20, salca 30, nane 4, pulbiber 3,
+tuz 15, su 2300
+
+== Yayla çorbası | haşlama | 10 | 250 | çorba, yoğurt çorbası
+yogurt 500, pirinc 70, sarisi 20, un 25, tereyag 30, nane 4, tuz 12, su 1500
+
+== Domates çorbası | haşlama | 12 | 250 | çorba
+domates 800, salca 20, un 40, tereyag 40, sut 300, tuz 12, su 1000
+
+== Şehriye çorbası | haşlama | 10 | 250 | çorba
+makarna 100, domates 150, tereyag 25, ayciceg 15, salca 20, tuz 12, su 1700
+
+== Tavuk suyu çorbası | haşlama | 12 | 250 | çorba, tavuk çorbası, terbiyeli tavuk çorbası
+tavukgogus 250, makarna 80, havuc 60, tereyag 20, un 20, sarisi 20, limon 30, tuz 12, su 1800
+
+== İşkembe çorbası | haşlama | 15 | 250 | çorba
+iskembe 500, un 40, tereyag 40, sarisi 40, limon 50, sarimsak 20, sirke 30, tuz 15, su 2000
+
+== Mantar çorbası | haşlama | 10 | 250 | çorba, kremalı mantar çorbası
+mantar 400, sogan 80, tereyag 40, un 40, sut 500, krema 100, tuz 12, karabiber 1, su 900
+
+== Sebze çorbası | haşlama | 12 | 250 | çorba
+patates 200, havuc 150, kabak 200, sogan 100, bezelye 80, tereyag 20, zeytinyag 20, salca 15, un 15,
+tuz 12, su 1700
+
+== Düğün çorbası | haşlama | 15 | 250 | çorba
+kuzukusbasi 300, un 50, tereyag 50, sarisi 40, yogurt 200, limon 30, tuz 12, pulbiber 3, su 1800
+
+== Balkabağı çorbası | haşlama | 12 | 250 | çorba, bal kabağı çorbası
+balkabagi 800, sogan 100, havuc 100, tereyag 30, zeytinyag 20, krema 100, tuz 10, su 900
+
+# --- Etli ve sulu yemekler ---
+== Kuru fasulye (etli) | haşlama | 15 | 300 | kuru fasulye, fasulye
+kfasulye 500, kusbasi 200, sogan 150, salca 50, ayciceg 50, tereyag 20, tuz 15, pulbiber 3, su 1600
+
+== Kuru fasulye (etsiz) | haşlama | 15 | 300 | kuru fasulye, fasulye
+kfasulye 500, sogan 150, salca 50, ayciceg 70, tuz 15, pulbiber 3, su 1600
+
+== Nohut yemeği (etli) | haşlama | 15 | 300 | nohut, etli nohut
+nohut 500, kusbasi 200, sogan 150, salca 40, ayciceg 50, tereyag 20, tuz 15, su 1600
+
+== Zeytinyağlı barbunya | haşlama | 15 | 250 | barbunya, barbunya pilaki, pilaki
+barbunya 400, sogan 150, havuc 100, patates 150, domates 200, zeytinyag 100, seker 10, tuz 12, su 1000
+
+== Yeşil mercimek yemeği | haşlama | 15 | 300 | mercimek, mercimek yemeği
+ymercimek 400, sogan 120, salca 30, bulgur 50, ayciceg 50, pulbiber 3, tuz 12, su 1600
+
+== Etli taze fasulye | haşlama | 18 | 300 | taze fasulye, fasulye
+tfasulye 1000, kusbasi 250, sogan 150, domates 300, salca 20, ayciceg 40, tereyag 20, tuz 15, su 400
+
+== Zeytinyağlı taze fasulye | haşlama | 18 | 250 | taze fasulye, fasulye
+tfasulye 1000, sogan 200, domates 400, zeytinyag 120, seker 10, tuz 14, su 250
+
+== Etli bamya | haşlama | 18 | 300 | bamya
+bamya 800, kusbasi 250, sogan 120, domates 250, salca 20, tereyag 30, ayciceg 20, limon 30, tuz 12,
+su 400
+
+== Zeytinyağlı pırasa | haşlama | 18 | 250 | pırasa
+pirasa 1000, havuc 150, pirinc 50, zeytinyag 80, limon 30, seker 10, tuz 12, su 400
+
+== Ispanak yemeği (kıymalı) | haşlama | 20 | 250 | ıspanak, ispanak
+ispanak 1000, kiyma 150, sogan 120, pirinc 40, salca 20, ayciceg 30, tereyag 15, tuz 12, su 250
+
+== Kabak yemeği (kıymalı) | haşlama | 18 | 250 | kabak, sakız kabağı
+kabak 1000, kiyma 150, sogan 100, domates 200, pirinc 40, ayciceg 30, salca 15, dereotu 20, tuz 12,
+su 200
+
+== Türlü | haşlama | 18 | 300 | etli türlü, sebze yemeği
+patlican 300, kabak 300, biber 150, patates 300, domates 300, tfasulye 200, sogan 150, kusbasi 250,
+ayciceg 60, salca 30, tuz 15, su 400
+
+== Bezelye yemeği | haşlama | 15 | 250 | bezelye
+bezelye 600, havuc 150, patates 200, sogan 120, kiyma 100, salca 20, ayciceg 40, tuz 12, su 500
+
+== Patates yemeği (etli) | haşlama | 15 | 300 | patates, etli patates
+patates 1000, kusbasi 200, sogan 120, domates 150, salca 30, ayciceg 50, pulbiber 3, tuz 14, su 600
+
+== Zeytinyağlı enginar | haşlama | 15 | 250 | enginar
+enginar 800, havuc 150, patates 150, bezelye 100, sogan 100, zeytinyag 100, limon 50, un 10, seker 10,
+dereotu 20, tuz 12, su 400
+
+== Zeytinyağlı kereviz | haşlama | 15 | 250 | kereviz
+kereviz 800, havuc 150, patates 150, sogan 100, zeytinyag 100, limon 50, portakalsuyu 100, seker 10,
+tuz 10, su 300
+
+== Semizotu yemeği | haşlama | 15 | 250 | semizotu
+semizotu 800, sogan 100, pirinc 40, domates 200, salca 15, zeytinyag 60, tuz 10, su 200
+
+== Fava | haşlama | 25 | 150 | bakla ezmesi, fava ezmesi
+bakla 300, sogan 100, zeytinyag 100, seker 10, dereotu 20, limon 20, tuz 8, su 900
+
+== Zeytinyağlı yaprak sarma | haşlama | 15 | 150 | yaprak sarma, sarma, dolma, zeytinyağlı dolma
+yaprak 250, pirinc 300, sogan 300, zeytinyag 120, kusuzumu 30, camfistigi 20, nane 4, yenibahar 2,
+tarcin 2, karabiber 1, seker 10, limon 40, tuz 12, su 600
+
+== Etli yaprak sarma | haşlama | 15 | 200 | yaprak sarma, sarma, etli dolma
+yaprak 250, kiyma 400, pirinc 200, sogan 150, salca 30, ayciceg 30, tereyag 30, nane 4, karabiber 2,
+tuz 12, su 500
+
+== Biber dolması (etli) | haşlama | 15 | 250 | dolma, etli dolma
+biber 800, kiyma 400, pirinc 150, sogan 150, domates 200, salca 30, ayciceg 30, nane 4, tuz 12, su 400
+
+== Zeytinyağlı biber dolması | haşlama | 15 | 200 | dolma, zeytinyağlı dolma
+biber 800, pirinc 300, sogan 300, domates 150, zeytinyag 120, kusuzumu 30, camfistigi 20, nane 4,
+tarcin 2, yenibahar 2, seker 10, tuz 12, su 600
+
+== Lahana sarması (etli) | haşlama | 15 | 250 | sarma, lahana dolması
+lahana 1000, kiyma 400, pirinc 200, sogan 150, salca 40, ayciceg 30, tereyag 30, pulbiber 3, nane 3,
+tuz 14, su 500
+
+== Karnıyarık | fırın | 25 | 250 | patlıcan
+patlican 1000, ayciceg 170, kiyma 300, sogan 150, biber 150, domates 300, salca 20, tuz 12, su 200
+
+== İmam bayıldı | fırın | 25 | 250 | patlıcan, zeytinyağlı patlıcan
+patlican 1000, sogan 400, domates 400, sarimsak 30, zeytinyag 220, maydanoz 30, seker 10, tuz 12,
+su 150
+
+== Patlıcan musakka | fırın | 25 | 250 | musakka, patlıcan
+patlican 1000, ayciceg 170, kiyma 300, sogan 150, biber 100, domates 300, salca 20, tuz 12, su 250
+
+== Hünkar beğendi | fırın | 28 | 300 | beğendi, hünkar
+patlican 800, tereyag 90, un 50, sut 500, kasar 80, kusbasi 500, sogan 150, domates 250, salca 30,
+ayciceg 20, tuz 14, su 300
+
+== Tavuk sote | kızartma | 20 | 250 | tavuk
+tavukgogus 800, biber 200, sogan 150, domates 250, mantar 150, ayciceg 50, salca 20, kekik 2,
+karabiber 1, tuz 12
+
+== Et sote | kızartma | 25 | 250 | et, dana sote
+kusbasi 800, biber 200, sogan 150, domates 250, ayciceg 50, tereyag 20, karabiber 1, tuz 12
+
+== Tas kebabı | haşlama | 25 | 250 | et yemeği
+kusbasi 800, sogan 200, salca 40, domates 200, tereyag 40, ayciceg 20, un 15, karabiber 2, tuz 14,
+su 600
+
+== Orman kebabı | haşlama | 20 | 300 | kuzu, et yemeği
+kuzukusbasi 600, patates 300, havuc 150, bezelye 150, sogan 150, ayciceg 40, tereyag 20, salca 20,
+tuz 12, su 500
+
+== Etli güveç | fırın | 20 | 300 | güveç, et yemeği
+kusbasi 600, patlican 300, biber 150, domates 300, sogan 150, sarimsak 20, ayciceg 50, tereyag 20,
+tuz 12, su 300
+
+== Kıymalı patates | fırın | 20 | 250 | patates oturtma, patates
+patates 800, kiyma 250, sogan 120, biber 100, domates 200, salca 20, ayciceg 40, tuz 12, su 300
+
+== Fırında patatesli tavuk | fırın | 25 | 300 | tavuk, fırın tavuk
+tavukbut 1000, patates 600, sogan 100, biber 100, domates 200, salca 20, ayciceg 50, kekik 2,
+pulbiber 3, tuz 14, su 150
+
+== Tavuklu pilav | haşlama | 8 | 250 | pilav, tavuk
+pirinc 400, tavukgogus 300, tereyag 50, tuz 12, su 900
+
+== Menemen | kızartma | 20 | 200 | yumurta, kahvaltı
+domates 600, biber 250, yumurta 300, tereyag 30, zeytinyag 20, pulbiber 2, tuz 6
+
+== Peynirli omlet | kızartma | 10 | 150 | omlet, yumurta, kahvaltı
+yumurta 150, beyazpeynir 40, tereyag 10, sut 20, tuz 1
+
+== Çılbır | haşlama | 5 | 200 | yumurta, kahvaltı
+yumurta 200, yogurt 200, sarimsak 5, tereyag 30, pulbiber 3
+
+== Mücver | kızartma | 35 | 150 | kabak mücveri
+kabak 1000, yumurta 150, un 120, beyazpeynir 100, tazesogan 50, dereotu 30, ayciceg 120, tuz 10
+
+== Patlıcan kızartması | kızartma | 30 | 150 | patlıcan
+patlican 1000, ayciceg 200, tuz 10
+
+== Kabak kızartması | kızartma | 30 | 150 | kabak
+kabak 1000, un 50, ayciceg 150, tuz 10
+
+== Karnabahar kızartması | kızartma | 25 | 150 | karnabahar
+karnabahar 1000, un 80, yumurta 100, ayciceg 150, tuz 10
+
+# --- Köfte, kebap, balık ---
+== Izgara köfte | ızgara | 25 | 150 | köfte, kasap köfte, inegöl köfte
+kiyma15 1000, sogan 150, galeta 60, yumurta 50, kimyon 4, karabiber 2, pulbiber 3, tuz 14
+
+== İzmir köfte | fırın | 22 | 300 | köfte
+kiyma15 600, sogan 100, galeta 40, yumurta 50, kimyon 3, tuz 12, patates 600, ayciceg 60, biber 150,
+domates 300, salca 20, su 300
+
+== Kadınbudu köfte | kızartma | 20 | 150 | köfte
+kiyma15 600, pirinc 80, su 160, sogan 100, yumurta 150, un 50, ayciceg 120, kimyon 3, tuz 12
+
+== Sulu köfte | haşlama | 12 | 300 | köfte, terbiyeli köfte
+kiyma15 400, pirinc 60, sogan 80, un 20, patates 300, havuc 100, salca 30, ayciceg 30, sarisi 20,
+limon 20, nane 3, tuz 12, su 1200
+
+== Mercimek köftesi | haşlama | 15 | 150 | köfte, mercimek
+kmercimek 250, bulgur 250, sogan 150, tazesogan 80, maydanoz 60, salca 40, ayciceg 60, limon 20,
+kimyon 4, pulbiber 8, tuz 10, su 700
+
+== Çiğ köfte (etsiz) | çiğ | 5 | 150 | çiğköfte
+bulgur 500, sogan 150, salca 80, ayciceg 60, pulbiber 30, limon 30, narsuyu 30, maydanoz 60,
+tazesogan 60, kimyon 5, tuz 14, su 250
+
+== Adana kebap | ızgara | 28 | 200 | kebap, urfa kebap, kıyma kebabı
+kuzukiyma 1000, kapya 150, sivri 50, sarimsak 10, pulbiber 15, tuz 14
+
+== Tavuk şiş | ızgara | 25 | 200 | şiş, tavuk
+tavukgogus 1000, yogurt 100, zeytinyag 40, salca 20, sarimsak 10, kekik 2, karabiber 2, tuz 12
+
+== Kuzu şiş | ızgara | 28 | 200 | şiş kebap, et şiş
+kuzukusbasi 1000, sogan 100, zeytinyag 30, karabiber 2, tuz 12
+
+== Et döner | ızgara | 30 | 150 | döner
+kusbasi 700, kiyma 300, yogurt 80, sut 50, sogan 100, zeytinyag 40, karabiber 2, tuz 14
+
+== Tavuk döner | ızgara | 28 | 150 | döner
+tavukbut 1000, yogurt 100, ayciceg 50, salca 20, sarimsak 10, tuz 12
+
+== İskender kebap | haşlama | 3 | 350 | iskender, döner
+=Et döner 120, pide 100, yogurt 120, domates 60, salca 10, tereyag 30, tuz 1
+
+== Tantuni | kızartma | 15 | 250 | dürüm
+kusbasi 500, ayciceg 50, domates 100, sogan 100, maydanoz 30, lavas 300, pulbiber 5, tuz 8
+
+== Arnavut ciğeri | kızartma | 25 | 150 | ciğer, ciğer tava
+ciger 600, un 50, ayciceg 70, sogan 150, maydanoz 20, kimyon 3, pulbiber 3, tuz 8
+
+== Hamsi tava | kızartma | 25 | 200 | hamsi, balık
+hamsi 1000, misirunu 80, ayciceg 100, tuz 12
+
+== Midye dolma | haşlama | 15 | 100 | midye
+midye 400, pirinc 250, sogan 250, zeytinyag 100, kusuzumu 25, camfistigi 20, salca 20, tarcin 2,
+yenibahar 2, karabiber 2, seker 8, tuz 10, su 500
+
+== Karides güveç | fırın | 20 | 200 | karides
+karides 500, domates 300, biber 150, sogan 100, sarimsak 20, tereyag 50, kasar 150, tuz 8
+
+# --- Hamur işleri ---
+== Mantı | haşlama | 0 | 300 | kayseri mantısı
+un 500, yumurta 100, su 200, tuz 12, kiyma 250, sogan 100, karabiber 2, yogurt 600, sarimsak 15,
+tereyag 80, salca 10, pulbiber 5, nane 3
+
+== Lahmacun | fırın | 22 | 150 | lahmacun
+un 500, su 300, maya 7, ayciceg 20, tuz 14, kiyma 300, sogan 150, domates 300, biber 100, maydanoz 40,
+salca 40, sarimsak 10, pulbiber 8
+
+== Kıymalı pide | fırın | 20 | 250 | pide
+un 500, su 280, maya 7, ayciceg 20, tuz 14, kiyma 400, sogan 120, domates 200, biber 80, tereyag 40,
+karabiber 2
+
+== Kaşarlı pide | fırın | 12 | 250 | pide, peynirli pide
+un 500, su 280, maya 7, ayciceg 20, tuz 10, kasar 350, tereyag 40, yumurta 50
+
+== Kuşbaşılı pide | fırın | 20 | 250 | pide
+un 500, su 280, maya 7, ayciceg 20, tuz 14, kusbasi 400, sogan 120, domates 200, biber 80, tereyag 40,
+karabiber 2
+
+== Su böreği | fırın | -4 | 150 | börek
+un 500, yumurta 250, su 100, tuz 6, beyazpeynir 300, maydanoz 30, tereyag 150
+
+== Sigara böreği | kızartma | 15 | 100 | börek, peynirli börek
+yufka 300, beyazpeynir 250, maydanoz 20, yumurta 50, ayciceg 100
+
+== Kıymalı börek | fırın | 15 | 150 | börek, kol böreği
+yufka 500, kiyma 400, sogan 150, sut 200, yumurta 100, ayciceg 100, tereyag 50, karabiber 2, tuz 8
+
+== Ispanaklı börek | fırın | 20 | 150 | börek
+yufka 500, ispanak 600, sogan 150, beyazpeynir 150, sut 200, yumurta 100, ayciceg 120, tuz 8
+
+== Peynirli gözleme | kızartma | 12 | 200 | gözleme
+un 500, su 270, tuz 6, beyazpeynir 300, maydanoz 30, tereyag 60
+
+== Patatesli gözleme | kızartma | 18 | 200 | gözleme
+un 500, su 270, tuz 8, patates 500, sogan 80, pulbiber 4, tereyag 60, ayciceg 20
+
+== Kaşarlı tost | fırın | 5 | 150 | tost
+pide 100, kasar 50, tereyag 8
+
+== Simit | fırın | 15 | 110 | simit, gevrek
+un 1000, su 550, maya 15, tuz 18, seker 10, pekmez 150, susam 250
+
+== Poğaça (peynirli) | fırın | 15 | 60 | poğaça
+un 500, sut 150, ayciceg 100, yogurt 100, yumurta 100, maya 10, seker 10, tuz 8, beyazpeynir 200,
+maydanoz 20
+
+== Açma | fırın | 15 | 70 | açma
+un 500, sut 250, tereyag 80, ayciceg 50, yumurta 60, seker 30, maya 10, tuz 8
+
+== Pişi | kızartma | 12 | 60 | pişi, hamur kızartması
+un 500, su 300, maya 10, seker 5, tuz 8, ayciceg 120
+
+== Bazlama | fırın | 12 | 100 | bazlama, köy ekmeği
+un 500, su 280, yogurt 100, maya 7, seker 5, tuz 8
+
+== Ramazan pidesi | fırın | 15 | 100 | pide, ekmek
+un 500, su 320, maya 7, seker 5, tuz 8, yumurta 30, susam 10
+
+# --- Pilav ve makarna ---
+== Pirinç pilavı | haşlama | 8 | 180 | pilav, tereyağlı pilav
+pirinc 500, tereyag 60, ayciceg 20, tuz 12, su 875
+
+== Şehriyeli pirinç pilavı | haşlama | 8 | 180 | pilav
+pirinc 400, makarna 80, tereyag 50, ayciceg 20, tuz 12, su 850
+
+== Bulgur pilavı | haşlama | 10 | 180 | pilav, domatesli bulgur pilavı
+bulgur 400, sogan 100, biber 80, domates 200, salca 20, tereyag 30, ayciceg 30, tuz 12, su 800
+
+== Nohutlu pilav | haşlama | 8 | 180 | pilav
+pirinc 400, nohut 100, tereyag 50, ayciceg 20, tuz 12, su 1000
+
+== İç pilav | haşlama | 8 | 180 | pilav, iç pilavı
+pirinc 400, tavukciger 100, camfistigi 30, kusuzumu 25, sogan 100, tereyag 60, ayciceg 20,
+yenibahar 3, tarcin 2, seker 8, tuz 10, su 750
+
+== Salçalı makarna | haşlama | 0 | 200 | makarna
+makarna 500, salca 40, tereyag 30, ayciceg 20, tuz 10, su 700
+
+== Fırın makarna | fırın | 12 | 250 | makarna, beşamelli makarna
+makarna 500, sut 800, un 60, tereyag 80, yumurta 100, kasar 150, tuz 12, su 600
+
+# --- Salata ve mezeler ---
+== Çoban salata | çiğ | 0 | 200 | salata
+domates 400, salatalik 300, biber 100, sogan 100, maydanoz 30, zeytinyag 40, limon 30, tuz 6
+
+== Mevsim salata | çiğ | 0 | 200 | salata
+marul 300, roka 50, domates 200, salatalik 200, havuc 80, zeytinyag 40, limon 30, tuz 5
+
+== Piyaz | çiğ | 0 | 200 | salata, fasulye piyazı
+kfasulye_p 600, sogan 150, maydanoz 40, domates 150, zeytinyag 60, limon 30, sirke 20, yumurta 100,
+pulbiber 3, tuz 8
+
+== Kısır | çiğ | 0 | 150 | salata
+bulgur 300, su 300, salca 40, domates 200, maydanoz 80, tazesogan 80, tazenane 20, zeytinyag 80,
+limon 40, narsuyu 30, pulbiber 5, kimyon 2, tuz 8
+
+== Patates salatası | çiğ | 0 | 200 | salata
+patates_p 800, tazesogan 60, maydanoz 40, dereotu 20, zeytinyag 60, limon 40, pulbiber 3, tuz 8
+
+== Rus salatası | çiğ | 0 | 150 | salata, amerikan salatası
+patates_p 300, havuc_p 150, bezelye_p 150, tursu 100, mayonez 200, yogurt 100, tuz 5
+
+== Cacık | çiğ | 0 | 200 | meze, tzatziki
+yogurt 500, salatalik 250, sarimsak 10, nane 2, zeytinyag 10, tuz 5, su 200
+
+== Haydari | çiğ | 0 | 80 | meze
+suzme 500, beyazpeynir 80, sarimsak 10, dereotu 15, tazenane 10, zeytinyag 20, tuz 3
+
+== Acılı ezme | çiğ | 0 | 80 | meze, ezme
+domates 300, biber 100, sivri 50, sogan 80, maydanoz 30, salca 30, zeytinyag 40, limon 20, narsuyu 20,
+pulbiber 8, tuz 5
+
+== Patlıcan salatası | fırın | 35 | 150 | meze, közlenmiş patlıcan
+patlican 1000, domates 100, biber 100, sarimsak 15, zeytinyag 50, limon 30, maydanoz 20, tuz 6
+
+== Babagannuş | fırın | 38 | 100 | meze, mutabbel
+patlican 1000, tahin 80, yogurt 100, sarimsak 15, zeytinyag 30, limon 30, tuz 6
+
+# --- Tatlılar ---
+== Cevizli baklava | fırın | 25 | 100 | baklava, tatlı
+yufka 500, ceviz 300, tereyag 300, seker 750, su 750, limon 20
+
+== Fıstıklı baklava | fırın | 25 | 100 | baklava, tatlı
+yufka 500, fistik 300, tereyag 300, seker 750, su 750, limon 20
+
+== Künefe | fırın | 20 | 150 | tatlı
+yufka 400, tereyag 200, mozzarella 400, seker 400, su 400, limon 10, fistik 30
+
+== Tel kadayıf | fırın | 25 | 120 | kadayıf, tatlı
+yufka 500, tereyag 250, ceviz 200, seker 700, su 700, limon 15
+
+== Sütlaç | haşlama | 15 | 200 | fırın sütlaç, tatlı
+sut 1500, pirinc 80, seker 180, nisasta 30, pirincunu 20, vanilya 5
+
+== Muhallebi | haşlama | 10 | 150 | tatlı
+sut 1000, seker 150, pirincunu 60, nisasta 40, vanilya 5
+
+== Kazandibi | haşlama | 12 | 150 | tatlı
+sut 1000, seker 180, pirincunu 50, nisasta 40, un 20, tereyag 20
+
+== Keşkül | haşlama | 10 | 150 | tatlı
+sut 1000, seker 160, badem 100, pirincunu 50, nisasta 30, sarisi 40, hindistan 20
+
+== Supangle | haşlama | 10 | 150 | tatlı, çikolatalı puding
+sut 1000, seker 180, kakao 40, un 50, nisasta 30, tereyag 30, bitter 50
+
+== İrmik helvası | haşlama | 15 | 120 | helva, tatlı
+irmik 300, tereyag 150, seker 300, sut 500, su 200, camfistigi 30
+
+== Un helvası | haşlama | 15 | 100 | helva, tatlı
+un 300, tereyag 200, seker 300, sut 300, su 200
+
+== Revani | fırın | 20 | 120 | tatlı
+irmik 200, un 150, seker 700, yumurta 200, yogurt 150, ayciceg 100, kabartma 10, su 600, limon 10
+
+== Şekerpare | fırın | 22 | 100 | tatlı
+un 400, irmik 50, tereyag 200, seker 620, yumurta 100, kabartma 8, findik 20, su 500, limon 10
+
+== Lokma | kızartma | 25 | 100 | tatlı
+un 500, su 950, maya 10, tuz 3, ayciceg 200, seker 600, limon 10
+
+== Tulumba | kızartma | 25 | 100 | tatlı
+un 300, tereyag 60, su 900, yumurta 150, nisasta 30, ayciceg 200, seker 600, limon 10
+
+== Kabak tatlısı | haşlama | 25 | 150 | tatlı
+balkabagi 1000, seker 300, ceviz 60, su 50
+
+== Aşure | haşlama | 20 | 200 | tatlı
+bugday 250, nohut 80, kfasulye 80, seker 400, kayisi 100, incir 100, kuruuzum 60, ceviz 60, findik 30,
+tarcin 3, su 2500
+
+== Güllaç | çiğ | 5 | 150 | tatlı
+nisasta 120, sut 1500, seker 250, ceviz 100
+
+# --- İçecekler ---
+== Ayran (ev yapımı) | çiğ | 0 | 250 | ayran | içecek
+yogurt 500, su 300, tuz 4
+
+== Sahlep | haşlama | 10 | 250 | salep | içecek
+sut 1000, seker 80, nisasta 20, tarcin 3
+
+== Limonata (ev yapımı) | çiğ | 0 | 250 | limonata | içecek
+limon 250, seker 150, su 1000

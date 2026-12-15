@@ -22,6 +22,18 @@ Türkiye'deki paketli ürünler (Open Food Facts), tümü 100 g / 100 ml başın
    et/balık 0,6–0,85) ve doluluk tablosu.
 5. **Uygulamayı derle**: `cd app && npm run build`.
 
+## Hazır Türk yemekleri
+`tools/data/turkish_dishes.txt` ortalama ev tariflerini (bir tencere, çiğ malzeme gramları) tutar;
+`tools/dishes.py` bunları derleme sırasında hesaplar: malzemelerin USDA değerleri toplanır, pişirme
+kaybı (buharlaşma/süzülme, tarifteki "kayıp %") düşülür, yönteme göre (haşlama, fırın, kızartma,
+ızgara, çiğ) vitamin kaybı uygulanır (USDA Retention Factors Release 6'dan yuvarlanmış tipik değerler),
+sonuç 100 g pişmiş yemek başına verilir. Kuru maddenin %90'ından azında bilinen bir besin öğesi "veri
+yok" kalır. Yeni yemek: dosyaya `== Ad | yöntem | kayıp % | porsiyon g | eş anlamlılar` başlığı ve
+malzeme satırları eklenir; raporun "Hazır yemekler" tablosunda kcal ve makrolar kontrol edilir.
+Aralık 2026: 127 yemek. Kaşar için provolone, biber salçası için domates salçası, kadayıf/yufka için
+phyllo, pekmez için melas yaklaşık karşılık olarak kullanıldı; sucuk ve pastırmalı yemekler (USDA'da
+karşılığı yok) ve tarhana eklenmedi.
+
 ## Yeni USDA besini eklemek
 `tools/data/usda_curated.psv` dosyasına satır ekle: `fdc_id|ad|durum|eşleşme|eş anlamlılar|verim|not`.
 - `durum`: `raw` (çiğ), `cooked` (pişmiş), `ready` (olduğu gibi yenen).

@@ -123,6 +123,7 @@
   <h2>Veri kaynakları</h2>
   <div class="card small">
     <p><b>USDA FoodData Central, SR Legacy (2018)</b> — temel çiğ ve pişmiş besinlerin kalori, makro, vitamin ve mineral değerleri. ABD Tarım Bakanlığı, kamuya açık veri.</p>
+    <p><b>Hazır Türk yemekleri</b> — ortalama ev tariflerinden, malzemelerin USDA değerleriyle hesaplandı (pişirme kaybı ve yönteme göre vitamin kaybı dahil). Her yemekte kullanılan tarif görülebilir.</p>
     <p><b>Open Food Facts</b> — Türkiye'deki paketli ürünlerin etiket değerleri ve barkodları. Open Database License (ODbL), openfoodfacts.org. Gönüllü verisidir; tutarsız kayıtlar elendi.</p>
     <p class="muted">
       Hedefler: ABD Ulusal Akademileri günlük alım referansları (RDA/AI ve üst limitler), Mifflin-St Jeor / Katch-McArdle.
