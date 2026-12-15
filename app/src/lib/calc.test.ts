@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { entryValues, eatenOptions, measureToAmount, prepGroup, recipeFood, sum, toBaseAmount, weightStates, type Food } from './calc'
+import {
+  countWord, entryValues, eatenOptions, measureLabel, measureToAmount, prepGroup, recipeFood, sum, toBaseAmount,
+  weightStates, type Food,
+} from './calc'
 
 const rawRice: Food = { id: 'u1', n: 'Pirinç, çiğ', s: 'raw', p: 'rice', u: 'g', d: 0.78, src: 'usda', v: { energy: 365, protein: 7.1 } }
 const cookedRice: Food = { id: 'u2', n: 'Pirinç, haşlanmış', s: 'cooked', p: 'rice', y: 2.8, u: 'g', src: 'usda', v: { energy: 130, protein: 2.7 } }
@@ -51,6 +54,14 @@ describe('packages and servings', () => {
     expect(measureToAmount(milk, 'pk', 1)).toBeNull()
     expect(entryValues(choc, 90, 'g', 'as')!.energy).toBeCloseTo(495)
   })
+  it('turns pieces into grams by average weight', () => {
+    const egg: Food = { id: 'u5', n: 'Yumurta', s: 'raw', u: 'g', pc: 50, pcn: 'adet', src: 'usda', v: { energy: 143 } }
+    expect(measureToAmount(egg, 'pc', 2)).toEqual({ amount: 100, unit: 'g' })
+    expect(measureLabel(egg, 'pc')).toBe('Adet')
+    expect(measureLabel({ ...egg, pcn: 'diş' }, 'pc')).toBe('Diş')
+    expect(countWord({ ...egg, pcn: 'dilim (kibrit kutusu)' }, 'pc')).toBe('dilim')
+  })
+
   it('keeps drinks in millilitres', () => {
     expect(measureToAmount({ ...cola, pk: 330 }, 'pk', 1)).toEqual({ amount: 330, unit: 'ml' })
   })

@@ -34,6 +34,15 @@ Aralık 2026: 127 yemek. Kaşar için provolone, biber salçası için domates s
 phyllo, pekmez için melas yaklaşık karşılık olarak kullanıldı; sucuk ve pastırmalı yemekler (USDA'da
 karşılığı yok) ve tarhana eklenmedi.
 
+## Tane / dilim ağırlıkları
+`tools/data/pieces.psv` ("ad | birim | gram") besinlere "1 adet elma", "1 dilim ekmek", "1 diş sarımsak"
+girişi için ortalama yenebilir ağırlık verir. Kaynak USDA SR Legacy porsiyon tablosu (`food_portion.csv`,
+çoğunlukla "medium"); Türkiye'deki ürün belirgin farklıysa (hıyar, dolmalık/sivri biber, erik, Aydın
+inciri, ekmek dilimi, tavuk parçaları) Türk ortalaması alınır ve satırın üstüne "TR" notu düşülür.
+Çiğ/pişmiş çiftlerinde yalnızca çiğ hal yazılır; pişmiş hallerin tanesi çiğ tane × verimle türetilir
+(1 tavuk fileto: çiğ 200 g → ızgara 153 g). Türetilmesi anlamsız olanlar "yok" birimiyle kapatılır.
+Aralık 2026: 250 besin (53'ü türetilmiş).
+
 ## Yeni USDA besini eklemek
 `tools/data/usda_curated.psv` dosyasına satır ekle: `fdc_id|ad|durum|eşleşme|eş anlamlılar|verim|not`.
 - `durum`: `raw` (çiğ), `cooked` (pişmiş), `ready` (olduğu gibi yenen).

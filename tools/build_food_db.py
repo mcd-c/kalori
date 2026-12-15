@@ -28,6 +28,7 @@ CURATED = ROOT / "tools" / "data" / "usda_curated.psv"
 OFF = ROOT / ".tmp" / "off" / "tr_products.jsonl"
 OFF_NAMES = ROOT / ".tmp" / "off" / "names.json"
 DISHES = ROOT / "tools" / "data" / "turkish_dishes.txt"
+PIECES = ROOT / "tools" / "data" / "pieces.psv"
 OUT = ROOT / "app" / "public" / "data" / "foods.json"
 REPORT = ROOT / ".tmp" / "food_db_report.md"
 
@@ -337,6 +338,34 @@ def load_off(report: list[str]) -> list[dict]:
     return foods
 
 
+def add_pieces(foods: list[dict], report: list[str]) -> None:
+    """Average weight of one piece ("1 adet elma", "1 dilim ekmek") from tools/data/pieces.psv.
+    Cooked members of a raw/cooked pair without their own line get raw piece × yield."""
+    by_name = {f["n"]: f for f in foods}
+    for line in PIECES.read_text(encoding="utf-8").splitlines():
+        if not line.strip() or line.startswith("#"):
+            continue
+        name, label, grams = (s.strip() for s in line.split("|"))
+        assert name in by_name, f"pieces.psv: '{name}' is not a food"
+        if label == "yok":
+            by_name[name]["_no_pieces"] = True
+            continue
+        by_name[name]["pc"] = rnd(float(grams))
+        by_name[name]["pcn"] = label
+    raw_piece = {f["p"]: f for f in foods if f.get("p") and f["s"] == "raw" and "pc" in f}
+    derived = 0
+    for f in foods:
+        if f.pop("_no_pieces", False):
+            continue
+        if f["s"] == "cooked" and "pc" not in f and f.get("p") in raw_piece and f.get("y"):
+            raw = raw_piece[f["p"]]
+            f["pc"] = rnd(raw["pc"] * f["y"])
+            f["pcn"] = raw["pcn"]
+            derived += 1
+    report.append(f"\n## Tane ağırlıkları\n\n{sum('pc' in f for f in foods)} besinde tane/dilim birimi "
+                  f"({derived} tanesi pişmiş halin çiğ tane × verimle türetildi).\n")
+
+
 def coverage(foods: list[dict], title: str, report: list[str]) -> None:
     if not foods:
         return
@@ -357,6 +386,7 @@ def main() -> None:
                    if line.strip() and not line.startswith(("#", "fdc_id|"))}
     usda, values, names = load_usda(report, dishes.fdc_ids(keys, name_to_fdc))
     ready = dishes.build(keys, recipes, name_to_fdc, values, names, rnd, report)
+    add_pieces(usda + ready, report)
     off = load_off(report)
     coverage(usda, "USDA", report)
     coverage(off, "Open Food Facts", report)

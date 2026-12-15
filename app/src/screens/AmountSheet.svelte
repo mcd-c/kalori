@@ -4,8 +4,8 @@
   import FoodForm from './FoodForm.svelte'
   import RecipeForm from './RecipeForm.svelte'
   import {
-    MEASURE_LABEL, STATE_LABEL, WEIGHT_LABEL, canUseUnit, eatenOptions, entryValues, measureToAmount, prepGroup,
-    weightStates, type Food, type Measure, type RecipeIngredient, type WeightState,
+    STATE_LABEL, WEIGHT_LABEL, canUseUnit, countWord, eatenOptions, entryValues, isCount, measureLabel, measureToAmount,
+    prepGroup, weightStates, type Food, type Measure, type RecipeIngredient, type WeightState,
   } from '../lib/calc'
   import type { Entry } from '../lib/db'
   import { fmt } from '../lib/nutrients'
@@ -25,11 +25,13 @@
   const group = $derived(prepGroup(food, foods.all))
   const states = $derived(weightStates(food, group))
 
-  /** Packaged foods open on "1 package" when the pack is a single-sitting size, else on a serving. */
+  /** Packaged foods open on "1 package" when the pack is a single-sitting size; fruit, eggs and
+   *  bread on one piece; dishes on a serving. Tiny pieces (a nut, an olive) stay in grams. */
   function startMeasure(): { measure: Measure; qty: number } {
     if (entry?.measure && food[entry.measure]) return { measure: entry.measure, qty: entry.count ?? 1 }
     if (entry) return { measure: entry.unit, qty: entry.amount }
     if (food.pk && food.pk <= 350) return { measure: 'pk', qty: 1 }
+    if (food.pc && food.pc >= 10 && food.src !== 'dish') return { measure: 'pc', qty: 1 }
     if (food.sv) return { measure: 'sv', qty: 1 }
     return { measure: food.u, qty: food.u === 'ml' ? 200 : 100 }
   }
@@ -49,19 +51,24 @@
 
   const options = $derived(weightState === 'as' ? [food] : eatenOptions(group, weightState))
   const eatenAs = $derived(options.find((o) => o.id === eatenAsId) ?? options[0])
-  const resolved = $derived(qty && qty > 0 ? measureToAmount(food, measure, qty) : null)
+  // A piece weighs what it weighs in the state the weight refers to: 1 chicken fillet is 200 g raw, 153 g grilled.
+  const pieceFood = $derived(
+    weightState === 'raw' && group.raw?.pc ? group.raw : weightState === 'cooked' && eatenAs?.s === 'cooked' && eatenAs.pc ? eatenAs : food,
+  )
+  const mf = $derived<Food>({ ...food, pc: pieceFood.pc ?? food.pc, pcn: pieceFood.pcn ?? food.pcn })
+  const resolved = $derived(qty && qty > 0 ? measureToAmount(mf, measure, qty) : null)
   const amount = $derived(resolved?.amount)
   const unit = $derived(resolved?.unit ?? food.u)
   const values = $derived(eatenAs && amount ? entryValues(eatenAs, amount, unit, weightState) : null)
   const unitOk = $derived(eatenAs ? canUseUnit(eatenAs, unit) : true)
   const measures = $derived(
-    (['g', 'ml', 'pk', 'sv'] as Measure[]).filter((m) => (m === 'pk' || m === 'sv' ? !!food[m] : canUseUnit(food, m))),
+    (['g', 'ml', 'pc', 'pk', 'sv'] as Measure[]).filter((m) => (isCount(m) ? !!mf[m] : canUseUnit(food, m))),
   )
 
   function setMeasure(m: Measure) {
     if (m === measure) return
-    const fromCount = measure === 'pk' || measure === 'sv'
-    if (m === 'pk' || m === 'sv') qty = 1
+    const fromCount = isCount(measure)
+    if (isCount(m)) qty = 1
     // Leaving packages for grams shows what the packages came to; g ↔ ml keeps the number typed.
     else if (fromCount) qty = m === unit && amount ? Math.round(amount) : m === 'ml' ? 200 : 100
     measure = m
@@ -74,8 +81,8 @@
 
   function detail(): string {
     const parts = [
-      measure === 'pk' || measure === 'sv'
-        ? `${fmt(qty)} ${measure === 'pk' ? 'paket' : 'porsiyon'} (${fmt(amount)} ${unit})`
+      isCount(measure)
+        ? `${fmt(qty)} ${countWord(mf, measure)} (${fmt(amount)} ${unit})`
         : `${fmt(amount)} ${unit}`,
     ]
     if (weightState === 'raw' && eatenAs.s === 'cooked') parts.push(`çiğ ağırlık → ${eatenAs.n.toLocaleLowerCase('tr-TR')}`)
@@ -89,8 +96,8 @@
     const base = {
       foodId: food.id, eatenAsId: eatenAs.id, name: eatenAs.id === food.id ? food.n : eatenAs.n,
       amount, unit, weightState, detail: detail(), v: values,
-      measure: measure === 'pk' || measure === 'sv' ? measure : undefined,
-      count: measure === 'pk' || measure === 'sv' ? qty : undefined,
+      measure: isCount(measure) ? measure : undefined,
+      count: isCount(measure) ? qty : undefined,
     }
     if (onPick) {
       onPick({ foodId: food.id, eatenAsId: eatenAs.id, name: base.name, amount, unit, weightState, v: values })
@@ -137,16 +144,20 @@
     {#if measures.length > 1}
       <div class="seg units">
         {#each measures as m (m)}
-          <button class:on={measure === m} onclick={() => setMeasure(m)}>{MEASURE_LABEL[m]}</button>
+          <button class:on={measure === m} onclick={() => setMeasure(m)}>{measureLabel(mf, m)}</button>
         {/each}
       </div>
     {:else}
-      <div class="small muted label">{MEASURE_LABEL[measures[0] ?? food.u]}</div>
+      <div class="small muted label">{measureLabel(mf, measures[0] ?? food.u)}</div>
     {/if}
-    {#if food.pk || food.sv}
+    {#if food.pk || food.sv || mf.pc}
       <div class="small muted sizes">
-        {#if food.pk}1 paket = {fmt(food.pk)} {food.u}{/if}{#if food.pk && food.sv}{' · '}{/if}{#if food.sv}1 porsiyon = {fmt(food.sv)} {food.u}{/if}
-        {#if (measure === 'pk' || measure === 'sv') && amount}{` → toplam ${fmt(amount)} ${unit}`}{/if}
+        {[
+          mf.pc ? `1 ${mf.pcn ?? 'adet'} ≈ ${fmt(mf.pc)} ${food.u}${pieceFood.s === 'raw' && weightState === 'raw' && food.s !== 'raw' ? ' (çiğ)' : ''}` : '',
+          food.pk ? `1 paket = ${fmt(food.pk)} ${food.u}` : '',
+          food.sv ? `1 porsiyon = ${fmt(food.sv)} ${food.u}` : '',
+        ].filter(Boolean).join(' · ')}
+        {#if isCount(measure) && amount}{` → toplam ${fmt(amount)} ${unit}`}{/if}
       </div>
     {/if}
     {#if !unitOk}<div class="note warn">Bu besinin yoğunluğu bilinmiyor; {unit} ile girilemez.</div>{/if}

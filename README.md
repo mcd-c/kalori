@@ -31,7 +31,7 @@ Güncellemeler, uygulama internete bağlıyken açıldığında kendiliğinden i
 - 686 temel besin (USDA SR Legacy, Türkçe adlı), çiğ/pişmiş eşleşmeleri ve pişirme verimleriyle
 - 127 hazır Türk yemeği: ortalama ev tariflerinden malzeme bazında hesaplanmış, porsiyonlu
 - 5.117 Türkiye paketli ürünü (Open Food Facts), tekrarlar birleştirilmiş, paket/porsiyon miktarlı
-- Gram veya ml giriş; çiğ ağırlık ↔ pişmiş ağırlık dönüşümü, pişirme şekline göre değerler
+- Gram, ml, adet/dilim (ortalama tane ağırlığı), paket veya porsiyon ile giriş; çiğ ağırlık ↔ pişmiş ağırlık dönüşümü, pişirme şekline göre değerler
 - Günlük toplam (öğün yok), 43 besin öğesi; yaş/cinsiyete göre hedefler (DRI) ve üst limitler, hepsi elle ayarlanabilir
 - Kendi besinin, tarif (çiğ malzemeler + pişmiş toplam ağırlık), barkod tarama, etiket fotoğrafından değer okuma
 - Haftalık/aylık istatistik, su takibi, kilo eğilimi ve adaptif TDEE

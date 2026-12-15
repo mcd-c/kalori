@@ -1,0 +1,233 @@
+# Tane / dilim ağırlıkları: "1 adet elma" gibi giriş için ortalama yenebilir ağırlık (g).
+# Sütunlar: besin adı (usda_curated.psv ya da turkish_dishes.txt'teki ad) | birim | gram
+# Kaynak: USDA SR Legacy porsiyon tablosu (food_portion), çoğunlukla "medium / orta boy".
+# "TR" notlu satırlarda Türkiye'deki ürün ABD'dekinden belirgin farklı olduğu için Türk ortalaması alındı.
+# Çiğ/pişmiş çiftlerinde yalnızca çiğ hal yazılır; pişmiş hallerin tanesi çiğ tane × pişme verimiyle hesaplanır.
+# Birim "yok": o besine tane türetilmez (patates kızartması tane ile sayılmaz).
+
+# --- Yumurta ---
+Yumurta, çiğ|adet|50
+Yumurta, haşlanmış|adet|50
+Yumurta, sahanda (yağda)|adet|46
+Yumurta, çırpılmış (tavada)|adet|61
+Omlet|adet (1 yumurtalık)|61
+Yumurta, poşe|adet|50
+Yumurta beyazı, çiğ|adet|33
+Yumurta sarısı, çiğ|adet|17
+
+# --- Meyveler ---
+Elma, kabuklu|adet (orta boy)|182
+Elma, kabuksuz|adet (orta boy)|161
+Muz|adet (orta boy)|118
+Portakal|adet (orta boy)|131
+Mandalina|adet (orta boy)|88
+Klementin|adet|74
+Limon|adet|84
+Misket limonu (lime)|adet|67
+Greyfurt|adet (orta boy)|256
+Üzüm, çekirdeksiz|tane|5
+Çilek|adet (orta boy)|12
+Ahududu|tane|1.9
+Yaban mersini|tane|1.4
+Dut|tane|1.5
+Kiraz|tane|8
+Vişne|tane|5
+# TR: Türkiye'deki erikler (can, papaz) ABD erik ortalamasından (66 g) küçük
+Erik|adet (orta boy)|40
+Kayısı|adet|35
+Şeftali|adet (orta boy)|150
+Nektarin|adet (orta boy)|142
+Armut|adet (orta boy)|178
+İncir, taze|adet (orta boy)|50
+Nar|adet (orta boy, taneleri)|282
+# TR: Türk ayvası iri; yenebilir kısım
+Ayva|adet (orta boy)|250
+Trabzon hurması|adet|168
+Kivi|adet|69
+Ananas|dilim|84
+Mango|adet|336
+Avokado|adet|150
+Karpuz|dilim|286
+Kavun (kırkağaç / casaba)|dilim|160
+Kavun (ballı)|dilim|125
+Kavun (kantalup)|dilim|69
+Hurma (deglet noor)|adet|7.1
+Hurma (medjool)|adet|24
+Kuru erik|adet|9.5
+# TR: bütün Malatya kayısısı (USDA'nın yarım kayısısı 3,5 g)
+Kuru kayısı|adet|8
+# TR: Aydın inciri ABD'deki kuru incirden (8,4 g) iri
+Kuru incir|adet|15
+Kuru üzüm, siyah|tane|0.5
+Frenk inciri|adet|103
+Yenidünya|adet|16
+Siyah zeytin (konserve)|tane|4
+Yeşil zeytin (salamura)|tane|4
+
+# --- Sebzeler ---
+Domates, çiğ|adet (orta boy)|123
+Domates konservesi (kendi suyunda)|adet|111
+# TR: Türk hıyarı ABD salatalığından (201-301 g) küçük
+Salatalık, kabuklu|adet (orta boy)|120
+Salatalık, kabuksuz|adet (orta boy)|100
+Salatalık turşusu (dereotlu)|adet|65
+Salatalık turşusu (ekşi)|adet|65
+# TR: dolmalık ve sivri biber ABD dolmalık/acı biberinden küçük
+Yeşil biber (dolmalık), çiğ|adet (orta boy)|75
+Kırmızı biber (kapya), çiğ|adet (orta boy)|119
+Sarı biber|adet|186
+Sivri biber (acı), çiğ|adet|15
+Acı kırmızı biber, çiğ|adet|15
+Çarliston benzeri biber (Macar)|adet|27
+Soğan, çiğ|adet (orta boy)|110
+Taze soğan|adet|15
+Arpacık soğan|adet|12
+Sarımsak|diş|3
+Havuç, çiğ|adet (orta boy)|61
+Patates, kabuklu, çiğ|adet (orta boy)|213
+Patates, soyulup haşlanmış|adet (orta boy)|167
+Patates, fırında (kabuklu)|adet (orta boy)|173
+Patates kızartması|yok|0
+Tatlı patates, çiğ|adet (orta boy)|130
+Kabak, çiğ|adet (orta boy)|196
+# TR: Türk patlıcanı ABD patlıcanından (548 g) küçük
+Patlıcan, çiğ|adet (orta boy)|230
+Mısır (taze), çiğ|koçan (orta boy)|102
+Enginar, çiğ|adet|128
+Kuşkonmaz, çiğ|adet|16
+Sap kereviz, çiğ|sap|40
+Kırmızı turp|adet|4.5
+Şalgam, çiğ|adet|122
+Mantar (kültür), çiğ|adet|18
+Kestane mantarı (kahverengi), çiğ|adet|20
+Portobello mantarı, çiğ|adet|84
+Asma yaprağı, taze|yaprak|3
+Asma yaprağı (salamura)|yaprak|4
+Beyaz lahana, çiğ|yaprak|23
+Marul (romaine)|yaprak|15
+Göbek marul|yaprak|8
+Kıvırcık marul|yaprak|10
+Pazı, çiğ|yaprak|48
+Ispanak, çiğ|yaprak|10
+
+# --- Ekmek, unlu mamul ---
+# TR: beyaz ekmek yerine geçen kayıt; 1 dilim somun ekmek
+Pita ekmeği, beyaz|dilim|25
+Pita ekmeği, tam buğday|adet|64
+Tam buğday ekmeği|dilim|32
+Çavdar ekmeği|dilim|32
+Çok tahıllı ekmek|dilim|26
+Fransız ekmeği / ekşi mayalı ekmek|dilim|30
+Tortilla (buğday unu)|adet|49
+Kruvasan, tereyağlı|adet|57
+Kruvasan, peynirli|adet|57
+Donut, sade|adet|54
+Donut, şekerli|adet|60
+Browni|adet|56
+Grisini|adet|5
+Kraker, tuzlu|adet|3
+Kraker, buğday|adet|7
+Kraker, tam buğday|adet|4.6
+Çavdar gevreği (crispbread)|adet|11
+Peksimet|adet|10
+Tereyağlı bisküvi|adet|5
+Marie bisküvi|adet|5.6
+Şekerli kurabiye|adet|17
+Damla çikolatalı kurabiye|adet|10
+Yulaflı kurabiye|adet|18
+Kremalı çikolatalı bisküvi|adet|12
+Kremalı gofret|adet|10
+Çikolata kaplı gofret|adet|10
+Pirinç patlağı|adet|9
+Kek, sade|dilim|50
+Elmalı turta|dilim|125
+Çikolatalı pasta (kremalı)|dilim|138
+Falafel|adet|17
+
+# --- Şeker, çikolata ---
+Toz şeker|küp|2.5
+Sütlü çikolata|kare|7
+Bademli sütlü çikolata|kare|7
+Beyaz çikolata|kare|7
+Bitter çikolata (%45-59)|kare|7
+Bitter çikolata (%60-69)|kare|7
+Bitter çikolata (%70-85)|kare|7
+
+# --- Kuruyemiş ---
+Ceviz içi|adet (2 yarım)|4
+Badem, çiğ|tane|1.2
+Badem, kavrulmuş, tuzsuz|tane|1.2
+Badem, kavrulmuş, tuzlu|tane|1.2
+Fındık, çiğ|tane|1.4
+Fındık, kavrulmuş|tane|1.4
+Antep fıstığı, çiğ|tane|0.7
+Antep fıstığı, kavrulmuş, tuzsuz|tane|0.7
+Antep fıstığı, kavrulmuş, tuzlu|tane|0.7
+Kaju, çiğ|tane|1.6
+Kaju, kavrulmuş, tuzsuz|tane|1.6
+Kaju, kavrulmuş, tuzlu|tane|1.6
+Yer fıstığı, çiğ|tane|0.8
+Yer fıstığı, kavrulmuş, tuzsuz|tane|0.8
+Yer fıstığı, kavrulmuş, tuzlu|tane|0.8
+Brezilya cevizi|tane|5
+Kestane, çiğ (soyulmuş)|tane|10
+
+# --- Peynir, şarküteri ---
+# TR: 1 kibrit kutusu beyaz peynir
+Feta peyniri|dilim (kibrit kutusu)|30
+Hindi füme (dilimli)|dilim|16
+# TR: Türkiye'de salam ince dilimlenir (USDA dilimi 26-28 g)
+Hindi salam|dilim|10
+Sığır salam|dilim|10
+Dana rosto (dilimli)|dilim|14
+Sığır sosis (frankfurter)|adet|45
+Hindi sosis|adet|45
+
+# --- Tavuk, et, balık (çiğ; pişmişler verimle türetilir) ---
+# TR: Türkiye'de satılan parçalar ABD'dekinden küçük; yenebilir et ağırlığı
+Tavuk göğsü, derisiz, çiğ|adet (fileto)|200
+Tavuk göğsü, derili, çiğ|adet|220
+Tavuk üst but, derisiz, çiğ|adet|110
+Tavuk üst but, derili, çiğ|adet|130
+Tavuk baget, derisiz, çiğ|adet|70
+Tavuk baget, derili, çiğ|adet|85
+Tavuk but (kalçalı), derisiz, çiğ|adet|170
+Tavuk kanat, derisiz, çiğ|adet|29
+Tavuk kanat, derili, çiğ|adet|45
+Kuzu pirzola (yağsız), çiğ|adet|45
+Kuzu pirzola (yağıyla), çiğ|adet|55
+Hamsi, çiğ|adet|12
+Karides, çiğ|adet|7
+Midye, çiğ|adet|16
+Sardalya konservesi (yağlı)|adet|12
+Levrek, çiğ|fileto|129
+Mercan / porgy (scup), çiğ|fileto|64
+Uskumru, çiğ|fileto|112
+Alabalık (çiftlik), çiğ|fileto|79
+Kefal, çiğ|fileto|119
+Lüfer, çiğ|fileto|150
+Mezgit, çiğ|fileto|92
+Tilapya, çiğ|fileto|116
+
+# --- Hazır yemekler (pişmiş) ---
+Izgara köfte|adet|25
+Kadınbudu köfte|adet|50
+Mercimek köftesi|adet|30
+Lahmacun|adet|150
+Kaşarlı tost|adet|150
+Simit|adet|110
+Poğaça (peynirli)|adet|60
+Açma|adet|70
+Pişi|adet|60
+Sigara böreği|adet|30
+Midye dolma|adet|25
+Zeytinyağlı yaprak sarma|adet|20
+Etli yaprak sarma|adet|25
+Biber dolması (etli)|adet|120
+Zeytinyağlı biber dolması|adet|100
+Lahana sarması (etli)|adet|60
+Cevizli baklava|dilim|40
+Fıstıklı baklava|dilim|40
+Şekerpare|adet|40
+Lokma|adet|10
+Tulumba|adet|20

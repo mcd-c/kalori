@@ -26,6 +26,10 @@ export interface Food {
   pk?: number
   /** One serving or piece, in the food's own unit. */
   sv?: number
+  /** One piece by average weight ("1 adet elma", "1 dilim ekmek"), grams. */
+  pc?: number
+  /** What a piece is called: "adet (orta boy)", "dilim", "diş", "tane". */
+  pcn?: string
   src: FoodSource
   v: Values
   note?: string
@@ -46,14 +50,29 @@ export interface RecipeIngredient {
   v: Values
 }
 
-/** How the amount was typed: grams, millilitres, packages or servings. */
-export type Measure = Unit | 'pk' | 'sv'
+/** How the amount was typed: grams, millilitres, packages, servings or pieces. */
+export type Measure = Unit | 'pk' | 'sv' | 'pc'
+export type CountMeasure = 'pk' | 'sv' | 'pc'
 
-export const MEASURE_LABEL: Record<Measure, string> = { g: 'g', ml: 'ml', pk: 'Paket', sv: 'Porsiyon' }
+export const isCount = (m: Measure): m is CountMeasure => m === 'pk' || m === 'sv' || m === 'pc'
 
-/** Count of packages or servings → amount in the food's own unit; g and ml pass through. */
+/** Button label: "Paket", "Porsiyon", or the piece word ("Adet", "Dilim", "Diş"). */
+export function measureLabel(food: Food, m: Measure): string {
+  if (m === 'pc') {
+    const word = (food.pcn ?? 'adet').split(' ')[0]
+    return word.charAt(0).toLocaleUpperCase('tr-TR') + word.slice(1)
+  }
+  return { g: 'g', ml: 'ml', pk: 'Paket', sv: 'Porsiyon' }[m]
+}
+
+/** The word used after a count in the diary: "2 adet", "1 dilim", "1 porsiyon". */
+export function countWord(food: Food, m: CountMeasure): string {
+  return m === 'pk' ? 'paket' : m === 'sv' ? 'porsiyon' : (food.pcn ?? 'adet').split(' ')[0]
+}
+
+/** Count of packages, servings or pieces → amount in the food's own unit; g and ml pass through. */
 export function measureToAmount(food: Food, measure: Measure, qty: number): { amount: number; unit: Unit } | null {
-  if (measure === 'pk' || measure === 'sv') {
+  if (isCount(measure)) {
     const size = food[measure]
     return size ? { amount: qty * size, unit: food.u } : null
   }
